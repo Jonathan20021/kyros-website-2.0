@@ -1,89 +1,46 @@
 <?php require_once base_path('views/partials/icons.php'); ?>
 
-<section class="relative pt-32 sm:pt-36 pb-12 overflow-hidden bg-[#EFEFEF]">
-    <div class="hero-canvas" aria-hidden="true">
-        <div class="hero-canvas__chroma"></div>
-        <div class="hero-canvas__fluted"></div>
-        <div class="hero-canvas__grain"></div>
-    </div>
-    <div class="relative z-20 max-w-[1000px] mx-auto px-5 sm:px-8">
-        <a href="<?= url('/') ?>" class="inline-flex items-center gap-2 text-[13px] font-mono mb-8 transition-colors hover:text-[#F26522]" style="color: var(--ink-soft);">
-            ← Volver al inicio
+<section data-nav-theme="dark" class="tw-page-hero">
+    <?php partial('page-hero-bg'); ?>
+    <div class="relative z-10 legal-hero-inner">
+        <a href="<?= url('/') ?>" class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-4 py-1.5 text-[13px] font-medium text-[#d7e5ff] transition-colors hover:bg-white/10 hover:text-white">
+            <?= icon('arrow-right', 'size-3.5 rotate-180') ?>
+            <span>Volver al inicio</span>
         </a>
-        <div class="section-badge mb-6">
-            <span class="section-badge__num">§</span>
-            <span class="section-badge__label">Legal</span>
-        </div>
-        <h1 class="font-medium leading-[1.05] tracking-[-0.03em] text-balance mb-3"
-            style="color: var(--ink); font-size: clamp(2rem, 5vw, 3.75rem);">
-            Términos y <em class="text-italic-serif">Condiciones</em>.
+        <h1 class="mt-6 text-[clamp(32px,4.6vw,54px)] font-semibold leading-[1.1] tracking-[-0.03em] text-white">
+            Términos y <span class="text-display-accent text-[#8cb8ff]">Condiciones</span>
         </h1>
-        <p class="text-[13px] font-mono mb-12" style="color: var(--ink-muted);">Última actualización: <?= date('d/m/Y') ?></p>
+        <p class="mt-2.5 text-[13.5px] text-[#b9cde9]" style="font-variant-numeric: tabular-nums;">Última actualización: <?= date('d/m/Y') ?></p>
     </div>
 </section>
 
-<section class="bg-white py-16 sm:py-20">
-    <div class="max-w-[820px] mx-auto px-5 sm:px-8">
-        <div class="prose-legal">
-            <p>
-                Bienvenido a kyrosrd.com. Al acceder y utilizar este sitio web aceptas los siguientes términos y condiciones. Si no estás de acuerdo, te pedimos no usar el sitio.
-            </p>
-
-            <h2>1. Uso del sitio</h2>
-            <p>Este sitio se proporciona con fines informativos sobre los servicios ofrecidos por <strong>KYROS Solutions</strong>. No se permite:</p>
-            <ul>
-                <li>Realizar actividades ilegales o que violen los derechos de terceros.</li>
-                <li>Intentar comprometer la seguridad o disponibilidad del sitio.</li>
-                <li>Recopilar datos de usuarios sin su consentimiento.</li>
-            </ul>
-
-            <h2>2. Propiedad intelectual</h2>
-            <p>
-                Todo el contenido del sitio (textos, gráficos, logos, código) es propiedad de KYROS Solutions o de sus licenciantes y está protegido por las leyes de propiedad intelectual. No se permite reproducirlo sin autorización por escrito.
-            </p>
-
-            <h2>3. Servicios</h2>
-            <p>
-                La información sobre nuestros servicios es referencial. La contratación de servicios se rige por contratos específicos firmados entre las partes, donde se establecen alcances, plazos, precios y SLA.
-            </p>
-
-            <h2>4. Limitación de responsabilidad</h2>
-            <p>
-                KYROS Solutions no se hace responsable por daños indirectos, incidentales o consecuentes derivados del uso de este sitio. La información se proporciona "tal cual" sin garantías expresas o implícitas más allá de lo permitido por la ley.
-            </p>
-
-            <h2>5. Enlaces a terceros</h2>
-            <p>
-                El sitio puede contener enlaces a sitios de terceros. No nos hacemos responsables del contenido o las prácticas de privacidad de dichos sitios.
-            </p>
-
-            <h2>6. Modificaciones</h2>
-            <p>
-                Nos reservamos el derecho de modificar estos términos en cualquier momento. Los cambios entran en vigor desde su publicación en el sitio.
-            </p>
-
-            <h2>7. Ley aplicable</h2>
-            <p>
-                Estos términos se rigen por las leyes de la República Dominicana. Cualquier controversia se someterá a los tribunales competentes de Santo Domingo.
-            </p>
-
-            <h2>8. Contacto</h2>
-            <p>
-                Para cualquier pregunta sobre estos términos:
-                <a href="mailto:info@kyrosrd.com">info@kyrosrd.com</a> ·
-                <a href="tel:+18495024061">+1 (849) 502-4061</a>.
-            </p>
+<section data-nav-theme="light" class="ky-surface-light">
+    <div class="legal-layout">
+        <nav class="legal-toc" aria-label="Contenido de la página">
+            <p class="legal-toc__title">En esta página</p>
+            <ol>
+                <li><a href="#uso-del-sitio"><span class="tabular-nums">01</span>Uso del sitio</a></li>
+                <li><a href="#propiedad-intelectual"><span class="tabular-nums">02</span>Propiedad intelectual</a></li>
+                <li><a href="#servicios"><span class="tabular-nums">03</span>Servicios</a></li>
+                <li><a href="#limitacion-de-responsabilidad"><span class="tabular-nums">04</span>Limitación de responsabilidad</a></li>
+                <li><a href="#ley-aplicable"><span class="tabular-nums">05</span>Ley aplicable</a></li>
+                <li><a href="#contacto"><span class="tabular-nums">06</span>Contacto</a></li>
+            </ol>
+        </nav>
+        <div class="prose-kyros legal-prose">
+            <p>Bienvenido a kyrosrd.com. Al acceder y utilizar este sitio web aceptas los siguientes términos y condiciones.</p>
+            <h2 id="uso-del-sitio">1. Uso del sitio</h2>
+            <p>Este sitio se proporciona con fines informativos sobre los servicios ofrecidos por <strong>KYROS Solutions</strong>. No se permite realizar actividades ilegales, intentar comprometer la seguridad o disponibilidad del sitio ni recopilar datos sin consentimiento.</p>
+            <h2 id="propiedad-intelectual">2. Propiedad intelectual</h2>
+            <p>Todo el contenido del sitio (textos, gráficos, logos, código) es propiedad de KYROS Solutions o de sus licenciantes y está protegido por las leyes de propiedad intelectual.</p>
+            <h2 id="servicios">3. Servicios</h2>
+            <p>La contratación de servicios se rige por contratos específicos firmados entre las partes, donde se establecen alcances, plazos, precios y acuerdos SLA.</p>
+            <h2 id="limitacion-de-responsabilidad">4. Limitación de responsabilidad</h2>
+            <p>KYROS Solutions no se hace responsable por daños indirectos, incidentales o consecuentes derivados del uso informativo de este sitio.</p>
+            <h2 id="ley-aplicable">5. Ley aplicable</h2>
+            <p>Estos términos se rigen por las leyes de la República Dominicana. Cualquier controversia se someterá a los tribunales competentes de Santo Domingo.</p>
+            <h2 id="contacto">6. Contacto</h2>
+            <p><a href="mailto:info@kyrosrd.com">info@kyrosrd.com</a> · <a href="tel:+<?= kyros_phone_digits() ?>">+1 <?= KYROS_PHONE ?></a>.</p>
         </div>
     </div>
 </section>
-
-<style>
-    .prose-legal { color: var(--ink-soft); font-size: 16px; line-height: 1.75; }
-    .prose-legal h2 { color: var(--ink); font-size: 1.35rem; font-weight: 600; margin: 2.2em 0 0.6em; letter-spacing: -0.02em; }
-    .prose-legal p { margin: 0 0 1.25em; }
-    .prose-legal a { color: #F26522; text-decoration: underline; text-underline-offset: 3px; }
-    .prose-legal a:hover { color: #E05A1A; }
-    .prose-legal ul { margin: 0 0 1.5em 1.5em; }
-    .prose-legal li { margin-bottom: 0.6em; }
-    .prose-legal strong { color: var(--ink); font-weight: 600; }
-</style>

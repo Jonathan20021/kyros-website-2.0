@@ -94,6 +94,10 @@ $router->get('/blog/{slug}',                [BlogController::class, 'show']);
 $router->get('/proyectos',                  [ProjectsPublicController::class, 'index']);
 $router->get('/proyectos/{slug}',           [ProjectsPublicController::class, 'show']);
 
+/* ── Productos propios de KYROS ───────────────────────────── */
+$router->get('/productos',                  [ProductsController::class, 'index']);
+$router->get('/productos/{slug}',           [ProductsController::class, 'show']);
+
 /* ── Admin auth ──────────────────────────────────────────── */
 $router->get('/admin/install',  [AdminController::class, 'installForm']);
 $router->post('/admin/install', [AdminController::class, 'install']);
@@ -143,7 +147,7 @@ $router->post('/admin/settings',             [AdminController::class, 'updateSet
 $router->get('/sitemap.xml', function () {
     header('Content-Type: application/xml; charset=UTF-8');
     $now = date('c');
-    $base = rtrim((string) env('APP_URL', ''), '/');
+    $base = base_url();
     $paths = [
         ['/',                                  '1.0', 'weekly'],
         ['/blog',                              '0.9', 'weekly'],
@@ -173,18 +177,18 @@ $router->get('/sitemap.xml', function () {
             $lm = date('c', strtotime($r['updated_at']));
             echo "  <url><loc>{$loc}</loc><lastmod>{$lm}</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>\n";
         }
-        foreach (Database::pdo()->query("SELECT slug, updated_at FROM projects WHERE status='published'") as $r) {
-            $loc = htmlspecialchars($base . '/proyectos/' . $r['slug'], ENT_XML1);
-            $lm = date('c', strtotime($r['updated_at']));
-            echo "  <url><loc>{$loc}</loc><lastmod>{$lm}</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>\n";
-        }
-    } catch (Throwable $e) { /* DB not ready yet */ }
+    } catch (Throwable $e) { /* Blog DB not ready yet */ }
+    foreach (Project::published() as $project) {
+        $loc = htmlspecialchars($base . '/proyectos/' . $project['slug'], ENT_XML1);
+        $modified = !empty($project['updated_at']) ? '<lastmod>' . date('c', strtotime($project['updated_at'])) . '</lastmod>' : '';
+        echo "  <url><loc>{$loc}</loc>{$modified}<changefreq>monthly</changefreq><priority>0.7</priority></url>\n";
+    }
     echo "</urlset>\n";
 });
 
 $router->get('/robots.txt', function () {
     header('Content-Type: text/plain; charset=UTF-8');
-    $base = rtrim((string) env('APP_URL', ''), '/');
+    $base = base_url();
     echo "User-agent: *\n";
     echo "Allow: /\n";
     echo "Disallow: /admin/\n";

@@ -1,272 +1,395 @@
 <?php
 require_once base_path('views/partials/icons.php');
+
 $status     = flash('contact_status');
 $generalErr = flash('contact_error');
 $errors     = flash('contact_errors') ?: [];
+
+$err = fn(string $f): string => $errors[$f] ?? '';
+
+$serviceOptions = [
+    'Desarrollo de Software',
+    'Ciberseguridad',
+    'Soporte & Helpdesk',
+    'Infraestructura de Redes',
+    'Redes Sociales',
+    'Páginas Web para Médicos',
+    'Consultoría / Otro',
+];
+
+$queryService = trim((string) ($_GET['service'] ?? ''));
+if (!in_array($queryService, $serviceOptions, true)) {
+    $queryService = '';
+}
+$selectedService = (string) old('service', $queryService);
 ?>
 
+<?php if ($status === 'success'): ?>
 <!-- ════════════════════════════════════════════════════════════
-     HERO STRIP — animated bg
+     SUCCESS — replaces the form entirely
      ════════════════════════════════════════════════════════════ -->
-<section class="relative pt-32 sm:pt-36 pb-14 overflow-hidden bg-[#EFEFEF]">
-    <div class="hero-canvas" aria-hidden="true">
-        <div class="hero-canvas__chroma"></div>
-        <div class="hero-canvas__fluted"></div>
-        <div class="hero-canvas__grain"></div>
-    </div>
-
-    <div class="relative z-20 max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-        <div class="section-badge mb-6">
-            <span class="section-badge__num">C</span>
-            <span class="section-badge__label">Contacto</span>
-        </div>
-        <div class="grid lg:grid-cols-12 gap-10 items-end">
-            <div class="lg:col-span-9">
-                <h1 class="font-medium leading-[1.05] tracking-[-0.03em] text-balance"
-                    style="color: var(--ink); font-size: clamp(2rem, 6vw, 4.2rem);">
-                    Hablemos de tu<br>próximo proyecto.
-                </h1>
-            </div>
-            <div class="lg:col-span-3">
-                <p class="text-[15px] sm:text-[16px] leading-[1.6]" style="color: var(--ink-soft);">
-                    Cuéntanos qué necesitas. Respondemos en menos de 24 horas con una propuesta concreta.
-                </p>
-            </div>
+<section id="form" data-nav-theme="dark" class="project-confirmation tw-page-hero min-h-[78vh] flex items-center">
+    <?php partial('page-hero-bg'); ?>
+    <div class="relative z-10 max-w-[760px] mx-auto px-5 sm:px-8 text-center">
+        <span class="brief-check" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 6L9 17l-5-5" class="brief-check__path"/>
+            </svg>
+        </span>
+        <h1 class="text-balance mt-8 text-[clamp(32px,4.8vw,58px)] font-semibold leading-[1.08] tracking-[-0.03em] text-white">
+            Mensaje recibido.<br>
+            <span class="text-display-accent text-[#8cb8ff]">Te respondemos muy pronto.</span>
+        </h1>
+        <p class="mt-5 text-[16px] leading-[1.65] max-w-[540px] mx-auto text-[#d3d5dd]">
+            Un ingeniero senior de nuestro equipo revisará tu mensaje y te responderá en <strong class="text-white">menos de 24 horas hábiles</strong> con próximos pasos concretos.
+        </p>
+        <p class="mt-4 text-[14px] text-[#bfd3f5]">
+            ¿Necesitas atención inmediata? Escríbenos por WhatsApp al
+            <a href="https://wa.me/<?= kyros_phone_digits() ?>" target="_blank" rel="noopener noreferrer" class="font-semibold text-white underline underline-offset-4 hover:text-[#9ec5ff]">+1 <?= KYROS_PHONE ?></a>.
+        </p>
+        <div class="mt-10 flex flex-wrap gap-4 justify-center">
+            <?= tw_btn('Ver Nuestro Trabajo', url('/proyectos'), 'blue', 'arrow') ?>
+            <?= tw_btn('Volver Al Inicio', url('/'), 'white', 'arrow') ?>
         </div>
     </div>
 </section>
 
+<?php else: ?>
+<!-- CONTACT MIDNIGHT HERO -->
+<section data-nav-theme="dark" class="tw-page-hero">
+    <?php partial('page-hero-bg'); ?>
+
+    <div class="relative z-10 mx-auto max-w-[1240px] px-4 md:px-6 text-center">
+        <span class="intro tw-badge-dark" style="--intro-delay:80ms;">
+            <span class="size-2 rounded-full bg-[#4ade80]"></span>
+            <span>Respuesta en menos de 24 horas hábiles</span>
+        </span>
+        <h1 class="intro mx-auto mt-5 max-w-[820px] text-balance text-white" style="--intro-delay:160ms;">
+            <span class="block text-[clamp(34px,5vw,62px)] font-semibold leading-[1.08] tracking-[-0.03em]">
+                Hablemos de tu próximo
+            </span>
+            <span class="text-display-accent mt-1 block text-[clamp(40px,5.6vw,70px)] leading-[1.05] text-[#8cb8ff]">
+                proyecto tecnológico
+            </span>
+        </h1>
+        <p class="intro mx-auto mt-4 max-w-[600px] text-[16px] leading-[1.6] text-[#d3d5dd]" style="--intro-delay:240ms;">
+            Cuéntanos tus objetivos o retos actuales. Un ingeniero senior revisará tu caso y te responderá con próximos pasos concretos.
+        </p>
+    </div>
+</section>
+
 <!-- ════════════════════════════════════════════════════════════
-     FORM + INFO
+     CONTACT FORM + DIRECT CHANNELS RAIL
      ════════════════════════════════════════════════════════════ -->
-<section class="bg-white pt-14 pb-20 sm:pb-28">
-    <div class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-        <div class="grid lg:grid-cols-12 gap-8">
+<section id="form" data-nav-theme="light" class="project-brief contact-brief">
+    <div class="brief-shell">
 
-            <!-- Form -->
-            <div class="lg:col-span-7">
-                <div class="rounded-2xl border border-[rgba(17,17,17,0.08)] bg-white p-6 sm:p-8 lg:p-10" style="box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
-                    <div class="section-badge mb-6">
-                        <span class="section-badge__num">1</span>
-                        <span class="section-badge__label">Formulario</span>
-                    </div>
-                    <h2 class="font-medium text-[clamp(1.4rem,2.5vw,1.9rem)] tracking-tight mb-2" style="color: var(--ink);">
-                        Envíanos un mensaje
-                    </h2>
-                    <p class="text-[13px] mb-8" style="color: var(--ink-muted);">
-                        Los campos con <span class="text-[#F26522]">*</span> son obligatorios.
+        <!-- ── Form column (first in DOM so mobile starts immediately at the fields) ── -->
+        <div class="brief-main">
+
+            <?php if ($generalErr): ?>
+                <div class="brief-alert mb-6" role="alert">
+                    <?= icon('x', 'w-4 h-4') ?>
+                    <span><?= e((string) $generalErr) ?></span>
+                </div>
+            <?php endif; ?>
+            <?php if ($errors): ?>
+                <div class="brief-alert mb-6" role="alert">
+                    <?= icon('x', 'w-4 h-4') ?>
+                    <span>Revisa los campos marcados: falta información por completar.</span>
+                </div>
+            <?php endif; ?>
+
+            <form id="contact-form" action="<?= url('/contact') ?>" method="POST" novalidate>
+                <?= csrf_field() ?>
+                <div class="hp-field" aria-hidden="true">
+                    <label for="website">Tu sitio web</label>
+                    <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+                </div>
+
+                <div class="contact-head">
+                    <h2 class="brief-step__title">Envíanos un mensaje</h2>
+                    <p class="brief-step__hint">
+                        Completa el formulario o escríbenos directo por
+                        <a href="https://wa.me/<?= kyros_phone_digits() ?>" target="_blank" rel="noopener noreferrer" class="contact-inline-link">WhatsApp al +1 <?= KYROS_PHONE ?></a>.
                     </p>
-
-                    <?php if ($status === 'success'): ?>
-                        <div class="mb-6 p-4 rounded-xl flex items-start gap-3" style="background: #ECFDF5; border: 1px solid #A7F3D0;">
-                            <div class="flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center" style="background: #10B981; color: #fff;">
-                                <?= icon('check-circle', 'w-5 h-5') ?>
-                            </div>
-                            <div>
-                                <h3 class="font-medium text-[15px] mb-0.5" style="color: #065F46;">¡Mensaje enviado!</h3>
-                                <p class="text-[13px]" style="color: #047857;">Gracias por contactarnos. Te responderemos en menos de 24 horas.</p>
-                            </div>
-                        </div>
-                    <?php endif; ?>
-
-                    <?php if ($generalErr): ?>
-                        <div class="mb-6 p-4 rounded-xl text-[14px]" style="background: #FEF2F2; border: 1px solid #FECACA; color: #B91C1C;">
-                            <?= e($generalErr) ?>
-                        </div>
-                    <?php endif; ?>
-
-                    <form action="<?= url('/contact') ?>" method="POST" class="space-y-5" novalidate>
-                        <?= csrf_field() ?>
-                        <div class="hidden" aria-hidden="true">
-                            <label>Tu sitio web<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
-                        </div>
-
-                        <div class="grid md:grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-[12px] font-semibold uppercase tracking-[0.06em] mb-1.5" for="name" style="color: var(--ink-soft);">
-                                    Nombre completo <span class="text-[#F26522]">*</span>
-                                </label>
-                                <input id="name" name="name" type="text" required maxlength="120" autocomplete="name"
-                                       value="<?= e(old('name')) ?>"
-                                       class="w-full px-3.5 py-3 text-[14px] rounded-xl border bg-white focus:outline-none focus:border-[#F26522] focus:ring-2 focus:ring-[#F26522]/16 transition-colors"
-                                       style="border-color: <?= isset($errors['name']) ? '#FCA5A5' : 'rgba(17,17,17,0.14)' ?>; color: var(--ink);"
-                                       placeholder="Juan Pérez">
-                                <?php if (isset($errors['name'])): ?>
-                                    <p class="mt-1.5 text-[12px] text-red-600"><?= e($errors['name']) ?></p>
-                                <?php endif; ?>
-                            </div>
-
-                            <div>
-                                <label class="block text-[12px] font-semibold uppercase tracking-[0.06em] mb-1.5" for="email" style="color: var(--ink-soft);">
-                                    Email corporativo <span class="text-[#F26522]">*</span>
-                                </label>
-                                <input id="email" name="email" type="email" required maxlength="160" autocomplete="email"
-                                       value="<?= e(old('email')) ?>"
-                                       class="w-full px-3.5 py-3 text-[14px] rounded-xl border bg-white focus:outline-none focus:border-[#F26522] focus:ring-2 focus:ring-[#F26522]/16 transition-colors"
-                                       style="border-color: <?= isset($errors['email']) ? '#FCA5A5' : 'rgba(17,17,17,0.14)' ?>; color: var(--ink);"
-                                       placeholder="juan@empresa.com">
-                                <?php if (isset($errors['email'])): ?>
-                                    <p class="mt-1.5 text-[12px] text-red-600"><?= e($errors['email']) ?></p>
-                                <?php endif; ?>
-                            </div>
-                        </div>
-
-                        <div class="grid md:grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-[12px] font-semibold uppercase tracking-[0.06em] mb-1.5" for="company" style="color: var(--ink-soft);">Empresa</label>
-                                <input id="company" name="company" type="text" maxlength="160" autocomplete="organization"
-                                       value="<?= e(old('company')) ?>"
-                                       class="w-full px-3.5 py-3 text-[14px] rounded-xl border border-[rgba(17,17,17,0.14)] bg-white focus:outline-none focus:border-[#F26522] focus:ring-2 focus:ring-[#F26522]/16 transition-colors"
-                                       placeholder="Tu Empresa S.R.L.">
-                            </div>
-                            <div>
-                                <label class="block text-[12px] font-semibold uppercase tracking-[0.06em] mb-1.5" for="phone" style="color: var(--ink-soft);">Teléfono</label>
-                                <input id="phone" name="phone" type="tel" maxlength="40" autocomplete="tel"
-                                       value="<?= e(old('phone')) ?>"
-                                       class="w-full px-3.5 py-3 text-[14px] rounded-xl border border-[rgba(17,17,17,0.14)] bg-white focus:outline-none focus:border-[#F26522] focus:ring-2 focus:ring-[#F26522]/16 transition-colors"
-                                       placeholder="+1 (849) 000-0000">
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="block text-[12px] font-semibold uppercase tracking-[0.06em] mb-1.5" for="service" style="color: var(--ink-soft);">¿Qué servicio te interesa?</label>
-                            <select id="service" name="service"
-                                    class="w-full px-3.5 py-3 text-[14px] rounded-xl border border-[rgba(17,17,17,0.14)] bg-white focus:outline-none focus:border-[#F26522] focus:ring-2 focus:ring-[#F26522]/16 transition-colors appearance-none"
-                                    style="background-image:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2218%22 height=%2218%22 fill=%22none%22 stroke=%22%23111111%22 stroke-width=%221.8%22 viewBox=%220 0 24 24%22><polyline points=%226 9 12 15 18 9%22/></svg>');background-position:right 1rem center;background-repeat:no-repeat;padding-right:2.5rem;">
-                                <option value="">Selecciona uno</option>
-                                <?php
-                                $opts = ['Desarrollo de Software', 'Ciberseguridad', 'Soporte & Helpdesk', 'Infraestructura de Redes', 'Consultoría / Otro'];
-                                foreach ($opts as $o):
-                                    $sel = old('service') === $o ? ' selected' : '';
-                                ?>
-                                    <option value="<?= e($o) ?>"<?= $sel ?>><?= e($o) ?></option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="block text-[12px] font-semibold uppercase tracking-[0.06em] mb-1.5" for="message" style="color: var(--ink-soft);">¿Cómo podemos ayudarte? <span class="text-[#F26522]">*</span></label>
-                            <textarea id="message" name="message" rows="6" required minlength="10" maxlength="4000"
-                                      class="w-full px-3.5 py-3 text-[14px] rounded-xl border bg-white focus:outline-none focus:border-[#F26522] focus:ring-2 focus:ring-[#F26522]/16 transition-colors resize-none"
-                                      style="border-color: <?= isset($errors['message']) ? '#FCA5A5' : 'rgba(17,17,17,0.14)' ?>; color: var(--ink);"
-                                      placeholder="Cuéntanos sobre tu proyecto: objetivos, contexto, timeline ideal, presupuesto aproximado..."><?= e(old('message')) ?></textarea>
-                            <?php if (isset($errors['message'])): ?>
-                                <p class="mt-1.5 text-[12px] text-red-600"><?= e($errors['message']) ?></p>
-                            <?php endif; ?>
-                        </div>
-
-                        <button type="submit" class="btn-orange group w-full justify-center" style="padding: 14px 14px 14px 22px;">
-                            <span class="text-roll">
-                                <span class="text-roll__inner">
-                                    <span>Enviar mensaje</span>
-                                    <span>Enviar mensaje</span>
-                                </span>
-                            </span>
-                            <span class="arrow-circle arrow-circle__orange">
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5l5 5-5 5"/></svg>
-                            </span>
-                        </button>
-
-                        <p class="text-[12px] text-center" style="color: var(--ink-muted);">
-                            Al enviar aceptas nuestra
-                            <a href="<?= url('/privacy') ?>" class="underline underline-offset-2 hover:text-[#F26522]" style="color: var(--ink-soft);">Política de Privacidad</a>.
-                        </p>
-                    </form>
                 </div>
-            </div>
 
-            <!-- Info sidebar -->
-            <aside class="lg:col-span-5 space-y-5">
-                <div class="rounded-2xl border border-[rgba(17,17,17,0.08)] bg-white p-6 sm:p-7">
-                    <div class="section-badge mb-5">
-                        <span class="section-badge__num">2</span>
-                        <span class="section-badge__label">Información</span>
+                <div class="brief-grid-2">
+                    <div class="brief-field">
+                        <label class="brief-label" for="name">Nombre completo <span class="req">*</span></label>
+                        <input id="name" name="name" type="text" required maxlength="120" autocomplete="name"
+                               value="<?= e((string) old('name')) ?>"
+                               class="brief-input <?= $err('name') ? 'is-invalid' : '' ?>"
+                               placeholder="Juan Pérez" data-contact-required>
+                        <?php if ($e = $err('name')): ?>
+                            <p class="brief-err"><?= e($e) ?></p>
+                        <?php endif; ?>
                     </div>
-                    <h3 class="font-medium text-[18px] tracking-tight mb-6" style="color: var(--ink);">Canales de contacto</h3>
 
-                    <div class="space-y-5">
-                        <a href="mailto:info@kyrosrd.com" class="flex items-start gap-4 group">
-                            <div class="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0" style="background: #FFF4ED; color: #F26522; border: 1px solid #FED7B5;">
-                                <?= icon('mail', 'w-5 h-5') ?>
-                            </div>
-                            <div class="min-w-0">
-                                <p class="text-[11px] font-mono uppercase tracking-[0.18em]" style="color: var(--ink-muted);">Email</p>
-                                <p class="font-medium text-[14.5px] truncate mt-0.5 group-hover:text-[#F26522] transition-colors" style="color: var(--ink);">info@kyrosrd.com</p>
-                            </div>
-                        </a>
+                    <div class="brief-field">
+                        <label class="brief-label" for="email">Correo corporativo <span class="req">*</span></label>
+                        <input id="email" name="email" type="email" required maxlength="160" autocomplete="email"
+                               value="<?= e((string) old('email')) ?>"
+                               class="brief-input <?= $err('email') ? 'is-invalid' : '' ?>"
+                               placeholder="juan@empresa.com" data-contact-required>
+                        <?php if ($e = $err('email')): ?>
+                            <p class="brief-err"><?= e($e) ?></p>
+                        <?php endif; ?>
+                    </div>
 
-                        <a href="tel:+18495024061" class="flex items-start gap-4 group">
-                            <div class="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0" style="background: #EEF2FF; color: #4F46E5; border: 1px solid #C7D2FE;">
-                                <?= icon('phone', 'w-5 h-5') ?>
-                            </div>
-                            <div>
-                                <p class="text-[11px] font-mono uppercase tracking-[0.18em]" style="color: var(--ink-muted);">Teléfono</p>
-                                <p class="font-medium text-[14.5px] mt-0.5 group-hover:text-[#F26522] transition-colors" style="color: var(--ink);">+1 (849) 502-4061</p>
-                            </div>
-                        </a>
+                    <div class="brief-field">
+                        <label class="brief-label" for="company">Empresa <span class="brief-optional">Opcional</span></label>
+                        <input id="company" name="company" type="text" maxlength="160" autocomplete="organization"
+                               value="<?= e((string) old('company')) ?>"
+                               class="brief-input <?= $err('company') ? 'is-invalid' : '' ?>"
+                               placeholder="Tu Empresa S.R.L.">
+                        <?php if ($e = $err('company')): ?>
+                            <p class="brief-err"><?= e($e) ?></p>
+                        <?php endif; ?>
+                    </div>
 
-                        <div class="flex items-start gap-4">
-                            <div class="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0" style="background: #ECFEFF; color: #0891B2; border: 1px solid #A5F3FC;">
-                                <?= icon('clock', 'w-5 h-5') ?>
-                            </div>
-                            <div>
-                                <p class="text-[11px] font-mono uppercase tracking-[0.18em]" style="color: var(--ink-muted);">Horario</p>
-                                <p class="font-medium text-[14.5px] mt-0.5" style="color: var(--ink);">Lun – Vie · 9:00–18:00 (GMT-4)</p>
-                                <p class="text-[12.5px] mt-1" style="color: var(--ink-muted);">Soporte 24/7 para clientes con SLA</p>
-                            </div>
-                        </div>
-
-                        <div class="flex items-start gap-4">
-                            <div class="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0" style="background: #F5F3FF; color: #7C3AED; border: 1px solid #DDD6FE;">
-                                <?= icon('globe', 'w-5 h-5') ?>
-                            </div>
-                            <div>
-                                <p class="text-[11px] font-mono uppercase tracking-[0.18em]" style="color: var(--ink-muted);">Cobertura</p>
-                                <p class="font-medium text-[14.5px] mt-0.5" style="color: var(--ink);">100% remoto</p>
-                                <p class="text-[12.5px] mt-1" style="color: var(--ink-muted);">Servicio en toda Latinoamérica</p>
-                            </div>
-                        </div>
+                    <div class="brief-field">
+                        <label class="brief-label" for="phone">Teléfono / WhatsApp <span class="brief-optional">Opcional</span></label>
+                        <input id="phone" name="phone" type="tel" maxlength="40" autocomplete="tel"
+                               value="<?= e((string) old('phone')) ?>"
+                               class="brief-input <?= $err('phone') ? 'is-invalid' : '' ?>"
+                               placeholder="+1 (849) 000-0000">
+                        <?php if ($e = $err('phone')): ?>
+                            <p class="brief-err"><?= e($e) ?></p>
+                        <?php endif; ?>
                     </div>
                 </div>
 
-                <!-- WhatsApp card -->
-                <a href="https://wa.me/18495024061" target="_blank" rel="noopener" class="block rounded-2xl p-5 group transition-all hover:shadow-lg" style="background: linear-gradient(135deg, #DCFCE7 0%, #FFFFFF 60%); border: 1px solid #BBF7D0;">
-                    <div class="flex items-center gap-4">
-                        <div class="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform" style="background: #25D366; color: #fff;">
-                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448L.057 24z"/></svg>
-                        </div>
-                        <div class="flex-1">
-                            <p class="font-medium text-[15px] tracking-tight" style="color: var(--ink);">WhatsApp directo</p>
-                            <p class="text-[13px] mt-0.5" style="color: var(--ink-muted);">Respuesta más rápida en horario laboral</p>
-                        </div>
-                        <span class="text-[#16A34A] group-hover:translate-x-1 transition-transform">
-                            <?= icon('arrow-right', 'w-4 h-4') ?>
-                        </span>
+                <div class="brief-field">
+                    <span class="brief-label" id="contact-service-label">¿Qué servicio te interesa? <span class="brief-optional">Opcional</span></span>
+                    <div class="brief-chips" role="radiogroup" aria-labelledby="contact-service-label">
+                        <?php foreach ($serviceOptions as $opt): ?>
+                            <label class="brief-chip">
+                                <input type="radio" name="service" value="<?= e($opt) ?>" <?= $selectedService === $opt ? 'checked' : '' ?> data-optional-radio>
+                                <span><?= e($opt) ?></span>
+                            </label>
+                        <?php endforeach; ?>
                     </div>
+                    <?php if ($e = $err('service')): ?>
+                        <p class="brief-err"><?= e($e) ?></p>
+                    <?php endif; ?>
+                </div>
+
+                <div class="brief-field">
+                    <label class="brief-label" for="message">¿Cómo podemos ayudarte? <span class="req">*</span></label>
+                    <textarea id="message" name="message" rows="5" required minlength="10" maxlength="4000"
+                              class="brief-input <?= $err('message') ? 'is-invalid' : '' ?>"
+                              placeholder="Describe tu proyecto, el reto actual o cuándo te gustaría empezar."
+                              data-contact-counter data-contact-required><?= e((string) old('message')) ?></textarea>
+                    <div class="brief-meta">
+                        <?php if ($e = $err('message')): ?>
+                            <span class="brief-err"><?= e($e) ?></span>
+                        <?php else: ?>
+                            <span class="brief-hint">Mínimo 10 caracteres.</span>
+                        <?php endif; ?>
+                        <span class="brief-count" data-count-for="message">0 / 4000</span>
+                    </div>
+                </div>
+
+                <p class="brief-privacy">
+                    Al enviar aceptas nuestra <a href="<?= url('/privacy') ?>">política de privacidad</a>. Usamos tus datos solo para responderte.
+                </p>
+
+                <div class="brief-nav">
+                    <div class="brief-nav__spacer"></div>
+                    <button type="submit" class="brief-btn brief-btn--primary" data-contact-submit>
+                        <span data-contact-submit-label>Enviar mensaje</span>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5l5 5-5 5"/></svg>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- ── Direct channels & 48h project brief rail ── -->
+        <aside class="contact-rail" aria-label="Canales directos de contacto">
+            <div class="contact-rail__inner">
+                <h2 class="contact-rail__title">Canales directos</h2>
+                <p class="contact-rail__lead">
+                    Atención directa desde Santo Domingo para República Dominicana y toda Latinoamérica.
+                </p>
+
+                <a class="contact-rail__wa chat-link" href="https://wa.me/<?= kyros_phone_digits() ?>" target="_blank" rel="noopener noreferrer">
+                    <?= icon('whatsapp', 'size-5') ?>
+                    <span>Abrir WhatsApp</span>
+                    <?= icon('arrow-up-right', 'size-4') ?>
                 </a>
 
-                <!-- Why KYROS -->
-                <div class="rounded-2xl border border-[rgba(17,17,17,0.08)] bg-white p-6 sm:p-7">
-                    <div class="section-badge mb-5">
-                        <span class="section-badge__num">3</span>
-                        <span class="section-badge__label">Por qué KYROS</span>
-                    </div>
-                    <h3 class="font-medium text-[17px] tracking-tight mb-4" style="color: var(--ink);">Razones para elegirnos</h3>
-                    <ul class="space-y-3 text-[14px]" style="color: var(--ink-soft);">
-                        <?php foreach ([
-                            'Respuesta en menos de 24 horas',
-                            'Consultoría inicial gratuita',
-                            'Equipo senior y dedicado',
-                            'Propuesta concreta en 48h',
-                        ] as $item): ?>
-                            <li class="flex items-start gap-2.5">
-                                <span class="flex-shrink-0 mt-0.5 text-[#10B981]"><?= icon('check', 'w-4 h-4') ?></span>
-                                <?= e($item) ?>
-                            </li>
-                        <?php endforeach; ?>
-                    </ul>
+                <div class="contact-rail__list">
+                    <a href="mailto:info@kyrosrd.com" class="contact-rail__row">
+                        <span class="contact-rail__bullet" aria-hidden="true"><?= icon('mail', 'size-4') ?></span>
+                        <span>
+                            <span class="contact-rail__val">info@kyrosrd.com</span>
+                            <span class="contact-rail__sub">Correo corporativo · 24 h hábiles</span>
+                        </span>
+                    </a>
+
+                    <a href="tel:+<?= kyros_phone_digits() ?>" class="contact-rail__row">
+                        <span class="contact-rail__bullet" aria-hidden="true"><?= icon('phone', 'size-4') ?></span>
+                        <span>
+                            <span class="contact-rail__val">+1 <?= KYROS_PHONE ?></span>
+                            <span class="contact-rail__sub">Lun – Vie · 9:00–18:00 (GMT-4)</span>
+                        </span>
+                    </a>
                 </div>
-            </aside>
-        </div>
+
+                <div class="brief-rail__trust">
+                    <p class="brief-rail__trust-item"><?= icon('headset', 'size-4') ?> Mesa SLA 24/7 activa para clientes</p>
+                    <p class="brief-rail__trust-item"><?= icon('globe', 'size-4') ?> Presencial en RD · Remoto en LATAM</p>
+                    <p class="brief-rail__trust-item"><?= icon('shield', 'size-4') ?> Tus datos son privados</p>
+                </div>
+
+                <div class="contact-rail__brief">
+                    <h3 class="contact-rail__brief-title">¿Quieres una propuesta en 48 horas?</h3>
+                    <p class="contact-rail__brief-desc">
+                        Indica el alcance, el plazo y el presupuesto estimado en nuestro cuestionario de 2 minutos.
+                    </p>
+                    <a href="<?= url('/hablemos#form') ?>" class="contact-rail__brief-link">
+                        <span>Describir mi proyecto</span>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5l5 5-5 5"/></svg>
+                    </a>
+                </div>
+            </div>
+        </aside>
+
     </div>
 </section>
+
+<script>
+(() => {
+    const form = document.getElementById('contact-form');
+    if (!form) return;
+
+    const btnSubmit = form.querySelector('[data-contact-submit]');
+    const submitLbl = form.querySelector('[data-contact-submit-label]');
+    const scrollBehavior = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+
+    // Hide the floating quick-contact bubble while the contact section is in view on narrow screens.
+    const bindBubbleGuard = () => {
+        const shortcut = document.querySelector('[data-bubble]');
+        const section = form.closest('.contact-brief') || form;
+        if (shortcut && 'IntersectionObserver' in window) {
+            const observer = new IntersectionObserver(([entry]) => {
+                shortcut.classList.toggle('over-brief', entry.isIntersecting);
+            });
+            observer.observe(section);
+        }
+    };
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bindBubbleGuard, { once: true });
+    } else {
+        bindBubbleGuard();
+    }
+
+    // Allow unchecking an optional service chip by clicking it a second time.
+    form.querySelectorAll('[data-optional-radio]').forEach((radio) => {
+        let wasChecked = false;
+        const label = radio.closest('label');
+        label?.addEventListener('pointerdown', () => { wasChecked = radio.checked; });
+        radio.addEventListener('click', (e) => {
+            if (e.detail > 0 && wasChecked) {
+                radio.checked = false;
+                wasChecked = false;
+            }
+        });
+    });
+
+    // Live character counter.
+    form.querySelectorAll('[data-contact-counter]').forEach((el) => {
+        const out = form.querySelector(`[data-count-for="${el.id}"]`);
+        if (!out) return;
+        const max = Number(el.getAttribute('maxlength')) || 0;
+        const upd = () => {
+            out.textContent = `${el.value.length} / ${max}`;
+            out.classList.toggle('is-near', max > 0 && el.value.length > max * 0.9);
+        };
+        el.addEventListener('input', upd);
+        upd();
+    });
+
+    const clearError = (el) => {
+        const field = el.closest('.brief-field');
+        if (!field) return;
+        field.querySelectorAll('[data-contact-js-err]').forEach((n) => n.remove());
+        el.classList.remove('is-invalid');
+        el.removeAttribute('aria-invalid');
+    };
+
+    const showError = (el, msg) => {
+        clearError(el);
+        const field = el.closest('.brief-field');
+        if (!field) return;
+        const p = document.createElement('p');
+        p.className = 'brief-err';
+        p.setAttribute('role', 'alert');
+        p.dataset.contactJsErr = '1';
+        p.textContent = msg;
+        const meta = field.querySelector('.brief-meta');
+        if (meta) {
+            const hint = meta.querySelector('.brief-hint');
+            if (hint) hint.hidden = true;
+            meta.prepend(p);
+        } else {
+            field.appendChild(p);
+        }
+        el.classList.add('is-invalid');
+        el.setAttribute('aria-invalid', 'true');
+    };
+
+    form.querySelectorAll('.brief-input').forEach((el) => {
+        el.addEventListener('input', () => {
+            if (el.classList.contains('is-invalid')) {
+                const hint = el.closest('.brief-field')?.querySelector('.brief-hint');
+                if (hint) hint.hidden = false;
+                clearError(el);
+            }
+        });
+    });
+
+    // Mirrors ContactController::validate — server remains authoritative.
+    form.addEventListener('submit', (e) => {
+        let firstBad = null;
+
+        form.querySelectorAll('[data-contact-required]').forEach((el) => {
+            const v = el.value.trim();
+            let msg = '';
+            if (!v) {
+                msg = 'Este campo es obligatorio.';
+            } else if (el.id === 'name' && v.length < 2) {
+                msg = 'Por favor ingresa tu nombre completo.';
+            } else if (el.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) {
+                msg = 'Ingresa un correo electrónico válido.';
+            } else if (el.id === 'message' && v.length < 10) {
+                msg = `Cuéntanos un poco más sobre tu proyecto (${v.length}/10 caracteres).`;
+            }
+
+            if (msg) {
+                firstBad = firstBad || el;
+                showError(el, msg);
+            } else {
+                const hint = el.closest('.brief-field')?.querySelector('.brief-hint');
+                if (hint) hint.hidden = false;
+                clearError(el);
+            }
+        });
+
+        if (firstBad) {
+            e.preventDefault();
+            firstBad.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
+            setTimeout(() => firstBad.focus({ preventScroll: true }), 180);
+            return;
+        }
+
+        if (btnSubmit) {
+            btnSubmit.disabled = true;
+            if (submitLbl) submitLbl.textContent = 'Enviando…';
+        }
+    });
+})();
+</script>
+<?php endif; ?>

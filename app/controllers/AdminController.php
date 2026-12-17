@@ -109,7 +109,7 @@ class AdminController
             'siteTitle'       => Setting::get('site_title', env('APP_NAME', 'KYROS Solutions')),
             'siteDescription' => Setting::get('site_description', 'Soluciones tecnológicas seguras e inteligentes.'),
             'contactEmail'    => Setting::get('contact_email', 'info@kyrosrd.com'),
-            'contactPhone'    => Setting::get('contact_phone', '+1 (849) 502-4061'),
+            'contactPhone'    => Setting::get('contact_phone', '+1 ' . KYROS_PHONE),
             'blogIntro'       => Setting::get('blog_intro', 'Ideas, casos y aprendizajes del equipo KYROS.'),
         ];
         render_admin('settings', $data, [

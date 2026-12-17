@@ -1,186 +1,451 @@
-/* ════════════════════════════════════════════════════════════
-   KYROS · Fluid motion layer
-   - Lenis smooth scroll
-   - Safe IntersectionObserver reveals (NEVER hide content)
-   - Image fade-in on load
-   ════════════════════════════════════════════════════════════ */
-
+/**
+ * KYROS SOLUTIONS — Navegación, transiciones y controles interactivos
+ * Pure Vanilla JS + HTML5 Canvas + rAF Scroll Physics (60fps, zero external runtime dependencies)
+ */
 (() => {
-  const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  'use strict';
 
-  /* ── Stat count-up ──────────────────────────────────────────
-     The final value is already in the markup, so if JS never runs
-     (or motion is reduced) the number just sits there, correct. */
-  if (!REDUCE && 'IntersectionObserver' in window) {
-    const nums = document.querySelectorAll('[data-count-to]');
-    if (nums.length) {
-      const run = (el) => {
-        const to = parseFloat(el.dataset.countTo);
-        if (!isFinite(to)) return;
-        const pre = el.dataset.countPrefix || '';
-        const suf = el.dataset.countSuffix || '';
-        const dur = 1100;
-        // The markup already holds the correct final string — keep it so a
-        // stalled/throttled rAF can never strand the number at 0.
-        const final = el.textContent;
-        let t0 = null, done = false;
-        const settle = () => { if (!done) { done = true; el.textContent = final; } };
-        const tick = (t) => {
-          if (done) return;
-          if (t0 === null) t0 = t;
-          const p = Math.min((t - t0) / dur, 1);
-          if (p >= 1) { settle(); return; }
-          // easeOutExpo — fast start, gentle settle
-          const e = 1 - Math.pow(2, -10 * p);
-          el.textContent = pre + Math.round(to * e) + suf;
-          requestAnimationFrame(tick);
-        };
-        requestAnimationFrame(tick);
-        setTimeout(settle, dur + 600);
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isPointerFine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  document.documentElement.classList.add('js-ready');
+
+  const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  const initMorphingHeader = () => {
+    const header = document.getElementById('site-header');
+    const megaWrap = document.querySelector('[data-mega-wrap]');
+    const megaBtn = document.querySelector('[data-mega-toggle]');
+
+    let closeTimer = null;
+    const setMegaOpen = (open) => {
+      if (!megaWrap || !megaBtn) return;
+      megaWrap.classList.toggle('is-open', open);
+      megaBtn.setAttribute('aria-expanded', String(open));
+    };
+
+    if (megaWrap && megaBtn) {
+      let hoverOpen = false;
+      megaWrap.addEventListener('mouseenter', () => {
+        if (!isPointerFine) return;
+        hoverOpen = !megaWrap.classList.contains('is-open');
+        if (closeTimer) clearTimeout(closeTimer);
+        setMegaOpen(true);
+      });
+      megaWrap.addEventListener('focusout', (event) => {
+        if (!megaWrap.contains(event.relatedTarget)) setMegaOpen(false);
+      });
+      megaWrap.addEventListener('mouseleave', () => {
+        closeTimer = setTimeout(() => setMegaOpen(false), 160);
+      });
+      megaBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setMegaOpen(hoverOpen || !megaWrap.classList.contains('is-open'));
+        hoverOpen = false;
+      });
+      document.addEventListener('click', (e) => {
+        if (!megaWrap.contains(e.target)) setMegaOpen(false);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && megaWrap.classList.contains('is-open')) {
+          setMegaOpen(false);
+          megaBtn.focus();
+        }
+      });
+    }
+
+    const mobileToggle = document.getElementById('nav-toggle');
+    const mobileDrawer = document.getElementById('mobile-sheet');
+    const iconOpen = document.getElementById('nav-icon-open');
+    const iconClose = document.getElementById('nav-icon-close');
+    if (mobileToggle && mobileDrawer) {
+      const setMobile = (open) => {
+        mobileDrawer.classList.toggle('is-open', open);
+        mobileDrawer.setAttribute('aria-hidden', String(!open));
+        mobileToggle.setAttribute('aria-expanded', String(open));
+        mobileToggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+        document.body.classList.toggle('overflow-hidden', open);
+        if (iconOpen) iconOpen.classList.toggle('hidden', open);
+        if (iconClose) iconClose.classList.toggle('hidden', !open);
       };
-      const io = new IntersectionObserver((entries) => {
-        entries.forEach(en => {
-          if (!en.isIntersecting) return;
-          run(en.target);
-          io.unobserve(en.target);
-        });
-      }, { threshold: 0.4 });
-      nums.forEach(el => io.observe(el));
-    }
-  }
-
-  /* ── Hero mouse parallax ────────────────────────────────────
-     Sets --pxr/--pyr (-1..1); the CSS transition does the smoothing, so
-     there's no rAF loop. Pointer-fine only: the hero animations are already
-     disabled on touch/mobile for GPU reasons. */
-  if (!REDUCE && matchMedia('(pointer: fine)').matches) {
-    const chroma = document.querySelector('.hero-canvas__chroma');
-    const hero   = document.getElementById('hero');
-    if (chroma && hero) {
-      let queued = false, px = 0, py = 0;
-      window.addEventListener('mousemove', (e) => {
-        px = (e.clientX / window.innerWidth) * 2 - 1;
-        py = (e.clientY / window.innerHeight) * 2 - 1;
-        if (queued) return;
-        queued = true;
-        requestAnimationFrame(() => {
-          chroma.style.setProperty('--pxr', px.toFixed(3));
-          chroma.style.setProperty('--pyr', py.toFixed(3));
-          queued = false;
-        });
-      }, { passive: true });
-    }
-  }
-
-  /* ── Image fade-in on load (works even if JS partial fails) ── */
-  document.querySelectorAll('img[data-fade]').forEach(img => {
-    if (img.complete && img.naturalWidth > 0) {
-      img.classList.add('is-loaded');
-    } else {
-      img.addEventListener('load',  () => img.classList.add('is-loaded'), { once: true });
-      img.addEventListener('error', () => img.classList.add('is-loaded'), { once: true });
-    }
-  });
-
-  /* ── Fluid scroll reveals (safe — content stays visible if JS errors) ──
-     Strategy: at script start, immediately set `.is-pre` on targets that
-     are BELOW the fold (offscreen). When they enter view, swap to `.is-in`.
-     Anything above the fold stays naturally visible from page-load. */
-  if (!REDUCE && 'IntersectionObserver' in window) {
-    const targets = document.querySelectorAll('.fluid-up, [data-fluid-stagger]');
-    if (targets.length) {
-      const vh = window.innerHeight;
-      targets.forEach(el => {
-        const r = el.getBoundingClientRect();
-        // Only pre-hide elements that are AT LEAST 80px below the viewport
-        if (r.top > vh - 80) el.classList.add('is-pre');
+      window.matchMedia('(min-width: 1024px)').addEventListener('change', () => {
+        if (mobileDrawer.classList.contains('is-open')) setMobile(false);
       });
-
-      const io = new IntersectionObserver((entries) => {
-        entries.forEach(en => {
-          if (en.isIntersecting) {
-            en.target.classList.remove('is-pre');
-            en.target.classList.add('is-in');
-            io.unobserve(en.target);
-          }
-        });
-      }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
-
-      targets.forEach(el => io.observe(el));
-
-      // Failsafe: reveal everything after 2.5s no matter what
-      setTimeout(() => {
-        document.querySelectorAll('.fluid-up.is-pre, [data-fluid-stagger].is-pre').forEach(el => {
-          el.classList.remove('is-pre');
-          el.classList.add('is-in');
-        });
-      }, 2500);
-    }
-  }
-
-  /* ── Animated counters (re-run independent of GSAP) ── */
-  document.querySelectorAll('[data-counter]').forEach(el => {
-    if (REDUCE) return;
-    if (!('IntersectionObserver' in window)) return;
-    const target = parseFloat(el.dataset.counter);
-    const decimals = (el.dataset.counter.split('.')[1] || '').length;
-    const suffix = el.dataset.suffix || '';
-    const prefix = el.dataset.prefix || '';
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(en => {
-        if (!en.isIntersecting) return;
-        observer.unobserve(en.target);
-        const dur = 1500;
-        const start = performance.now();
-        const tick = (now) => {
-          const p = Math.min(1, (now - start) / dur);
-          const eased = 1 - Math.pow(1 - p, 3);
-          el.textContent = prefix + (target * eased).toFixed(decimals) + suffix;
-          if (p < 1) requestAnimationFrame(tick);
-        };
-        requestAnimationFrame(tick);
+      mobileToggle.addEventListener('click', () => setMobile(!mobileDrawer.classList.contains('is-open')));
+      mobileDrawer.querySelectorAll('[data-sheet-close], a').forEach((el) => {
+        el.addEventListener('click', () => setMobile(false));
       });
-    }, { threshold: 0.5 });
-    observer.observe(el);
-  });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') setMobile(false);
+      });
+    }
 
-  /* ── Lenis smooth scroll ── */
-  if (REDUCE) return;
-  const ready = (deps, cb) => {
-    const tryRun = () => { if (deps.every(d => window[d])) { cb(); return true; } return false; };
-    if (tryRun()) return;
-    const iv = setInterval(() => { if (tryRun()) clearInterval(iv); }, 60);
-    setTimeout(() => clearInterval(iv), 8000);
+    if (!header) return;
+
+    const themedSections = Array.from(document.querySelectorAll('[data-nav-theme]'));
+    let lastY = window.scrollY;
+    let hidden = false;
+
+    const updateHeader = () => {
+      const y = window.scrollY;
+      const mode = y > 54 ? 'pill' : 'bar';
+      header.setAttribute('data-nav-mode', mode);
+
+      let tone = header.getAttribute('data-default-tone') || 'dark';
+      const probeY = 46;
+      for (const sec of themedSections) {
+        const r = sec.getBoundingClientRect();
+        if (r.top <= probeY && r.bottom >= probeY) {
+          tone = sec.getAttribute('data-nav-theme') || 'dark';
+          break;
+        }
+      }
+      header.setAttribute('data-nav-tone', tone);
+
+      const dy = y - lastY;
+      const megaIsOpen = megaWrap?.classList.contains('is-open');
+      if (y < 360 || megaIsOpen) {
+        hidden = false;
+      } else if (dy > 14 && y > 520) {
+        hidden = true;
+      } else if (dy < -8) {
+        hidden = false;
+      }
+      header.setAttribute('data-nav-hidden', String(hidden));
+      lastY = y;
+    };
+
+    updateHeader();
+    window.addEventListener('scroll', updateHeader, { passive: true });
+    window.addEventListener('resize', updateHeader, { passive: true });
   };
 
-  // Don't init Lenis on touch devices — let native scroll handle mobile/tablet
-  const isTouch = matchMedia('(pointer: coarse)').matches;
-  if (isTouch) return;
+  const initScrollChoreography = () => {
+    const recogPin = document.querySelector('[data-recog-pin]');
+    if (!recogPin) return;
+    const recogTrack = recogPin.querySelector('[data-recog-track]');
+    const coinEl = recogPin?.querySelector('[data-coin]');
+    const coinFill = recogPin?.querySelector('[data-coin-fill]');
+    const coinMark = recogPin?.querySelector('[data-coin-mark]');
 
-  ready(['Lenis'], () => {
-    const lenis = new window.Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-      smoothTouch: false,
-      wheelMultiplier: 1.0,
-      lerp: 0.10,
-    });
-    window.__lenis = lenis;
+    let ticking = false;
 
-    const raf = (time) => { lenis.raf(time); requestAnimationFrame(raf); };
-    requestAnimationFrame(raf);
+    const update = () => {
+      ticking = false;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const isDesktop = vw >= 1024 && !prefersReducedMotion;
 
-    // Anchor links → smooth scroll via Lenis
-    document.querySelectorAll('a[href^="#"]').forEach(a => {
-      a.addEventListener('click', (e) => {
-        const id = a.getAttribute('href');
-        if (!id || id === '#' || id.length < 2) return;
-        const target = document.querySelector(id);
-        if (!target) return;
-        e.preventDefault();
-        lenis.scrollTo(target, { offset: -20, duration: 1.2 });
+      // Block 8 Horizontal Glass Card Ribbon + Morphing Radar KYROS Coin
+      if (recogPin && recogTrack) {
+        if (isDesktop && vh >= 680) {
+          const r = recogPin.getBoundingClientRect();
+          const scrollable = Math.max(1, r.height - vh);
+          const p = clamp(-r.top / scrollable, 0, 1);
+          const maxShift = Math.max(0, recogTrack.scrollWidth - vw + 120);
+          const shiftX = -maxShift * clamp(p / 0.86, 0, 1);
+          recogTrack.style.transform = `translate3d(${shiftX.toFixed(1)}px, 0, 0)`;
+
+          if (coinEl) {
+            const coinEnter = clamp(p / 0.32, 0, 1);
+            const coinLift = lerp(6, 0, coinEnter);
+            const coinScale = lerp(0.86, 1.0, coinEnter);
+            coinEl.style.transform = `translate3d(0, ${coinLift.toFixed(1)}px, 0) scale(${coinScale.toFixed(3)})`;
+          }
+          if (coinFill) {
+            const fillP = clamp((p - 0.52) / 0.38, 0, 1);
+            const easedFill = 1 - Math.pow(1 - fillP, 2.2);
+            coinFill.style.transform = `scale(${easedFill.toFixed(3)})`;
+            if (coinMark) {
+              coinMark.style.color = easedFill > 0.52 ? '#0056fb' : '#ffffff';
+            }
+          }
+        } else {
+          recogTrack.style.transform = '';
+          if (coinEl) coinEl.style.transform = '';
+          if (coinFill) coinFill.style.transform = 'scale(0)';
+          if (coinMark) coinMark.style.color = '#ffffff';
+        }
+      }
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    };
+
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+  };
+
+  /* ════════════════════════════════════════════════════════════════════════
+     6. WORD REVEALS, COUNTERS, HERO SHOWREEL, SPOTLIGHT & CASE MODAL
+     ════════════════════════════════════════════════════════════════════════ */
+  const splitWordsInElement = (root) => {
+    if (root.dataset.wordsSplit === '1') return;
+    root.dataset.wordsSplit = '1';
+    if (root.querySelector('.tw-word')) return;
+
+    let idx = 0;
+    const walk = (node) => {
+      const children = Array.from(node.childNodes);
+      children.forEach((child) => {
+        if (child.nodeType === Node.TEXT_NODE) {
+          const raw = child.nodeValue || '';
+          if (!raw.trim()) return;
+          const parts = raw.split(/(\s+)/);
+          const frag = document.createDocumentFragment();
+          parts.forEach((part) => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) {
+              frag.appendChild(document.createTextNode(' '));
+            } else {
+              const clip = document.createElement('span');
+              clip.className = 'tw-word-clip';
+              const w = document.createElement('span');
+              w.className = 'tw-word';
+              w.style.setProperty('--w', String(idx++));
+              w.textContent = part;
+              clip.appendChild(w);
+              frag.appendChild(clip);
+            }
+          });
+          node.replaceChild(frag, child);
+        } else if (child.nodeType === Node.ELEMENT_NODE && child.tagName !== 'SVG' && child.tagName !== 'IMG') {
+          walk(child);
+        }
+      });
+    };
+    walk(root);
+  };
+
+  const initRevealsAndCounters = () => {
+    const wordTargets = document.querySelectorAll('[data-anim-words]');
+    wordTargets.forEach(splitWordsInElement);
+    const revealTargets = document.querySelectorAll('[data-reveal]');
+    const counterTargets = document.querySelectorAll('[data-count]');
+
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+      wordTargets.forEach((el) => el.classList.add('is-inview'));
+      revealTargets.forEach((el) => el.classList.add('is-inview'));
+      return;
+    }
+
+    const activateEl = (el) => {
+      if (el.classList.contains('is-inview')) return;
+      const delay = el.getAttribute('data-anim-delay') || el.getAttribute('data-reveal-delay');
+      if (delay) {
+        el.style.setProperty('--anim-base', `${delay}ms`);
+        el.style.setProperty('--reveal-delay', `${delay}ms`);
+      }
+      el.classList.add('is-inview');
+    };
+
+    const revealObserver = new IntersectionObserver((entries, obs) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        activateEl(entry.target);
+        obs.unobserve(entry.target);
+      });
+    }, { threshold: 0.02, rootMargin: '60px 0px -2% 0px' });
+
+    wordTargets.forEach((el) => revealObserver.observe(el));
+    revealTargets.forEach((el) => revealObserver.observe(el));
+
+    const sweepReveals = () => {
+      const limit = window.innerHeight * 1.04;
+      wordTargets.forEach((el) => {
+        if (!el.classList.contains('is-inview') && el.getBoundingClientRect().top <= limit) activateEl(el);
+      });
+      revealTargets.forEach((el) => {
+        if (!el.classList.contains('is-inview') && el.getBoundingClientRect().top <= limit) activateEl(el);
+      });
+    };
+    sweepReveals();
+    window.addEventListener('scroll', sweepReveals, { passive: true });
+
+    if (counterTargets.length) {
+      const counterObserver = new IntersectionObserver((entries, obs) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
+          obs.unobserve(el);
+          const target = parseFloat(el.getAttribute('data-count') || '0');
+          if (!target) return;
+          const prefix = el.getAttribute('data-prefix') || '';
+          const suffix = el.getAttribute('data-suffix') || '';
+          const decimals = parseInt(el.getAttribute('data-decimals') || '0', 10);
+          const dur = 1350;
+          const t0 = performance.now();
+
+          const step = (now) => {
+            const p = clamp((now - t0) / dur, 0, 1);
+            const eased = 1 - Math.pow(1 - p, 3);
+            const val = (target * eased).toFixed(decimals);
+            el.textContent = `${prefix}${val}${suffix}`;
+            if (p < 1) requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+        });
+      }, { threshold: 0.35 });
+
+      counterTargets.forEach((el) => counterObserver.observe(el));
+    }
+  };
+
+  const initInteractiveWidgets = () => {
+    document.querySelectorAll('[data-explorer]').forEach(root => {
+      const stage = root.querySelector('.instrument');
+      const rows = root.querySelectorAll('details');
+      const desktop = matchMedia('(min-width: 961px)');
+      desktop.addEventListener('change', () => {
+        if (desktop.matches && !root.querySelector('details[open]')) rows[0].open = true;
+      });
+      rows.forEach(row => {
+        let opening = false;
+        const heading = row.querySelector('summary');
+        heading.addEventListener('click', event => {
+          opening = !row.open;
+          if (row.open && stage.clientWidth) event.preventDefault();
+        });
+        row.addEventListener('toggle', () => {
+          if (!row.open) return;
+          rows.forEach(other => { if (other !== row) other.open = false; });
+          const image = row.querySelector('img');
+          const current = stage.querySelector('img');
+          if (current.src !== image.src) current.replaceWith(image.cloneNode());
+          if (opening && !stage.clientWidth && heading.getBoundingClientRect().top < 76) {
+            heading.scrollIntoView({block: 'start', behavior: prefersReducedMotion ? 'instant' : 'smooth'});
+          }
+          opening = false;
+        });
       });
     });
-  });
+
+    const localTime = document.querySelector('[data-local-time]');
+    if (localTime) {
+      const clock = new Intl.DateTimeFormat('es-DO', {
+        timeZone: 'America/Santo_Domingo', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+      });
+      const updateClock = () => { localTime.textContent = clock.format(new Date()); };
+      updateClock();
+      setInterval(updateClock, 10000);
+    }
+
+    document.querySelectorAll('[data-hero-showreel]').forEach((studio) => {
+      const tabs = Array.from(studio.querySelectorAll('[data-reel-tab]'));
+      const select = (index) => {
+        tabs.forEach((tab, i) => {
+          const active = i === index;
+          tab.setAttribute('aria-selected', String(active));
+          tab.tabIndex = active ? 0 : -1;
+          document.getElementById(tab.getAttribute('aria-controls')).hidden = !active;
+        });
+      };
+      tabs.forEach((tab, i) => {
+        tab.addEventListener('click', () => select(i));
+        tab.addEventListener('keydown', (event) => {
+          const next = {
+            ArrowRight: (i + 1) % tabs.length,
+            ArrowLeft: (i + tabs.length - 1) % tabs.length,
+            Home: 0, End: tabs.length - 1
+          }[event.key];
+          if (next === undefined) return;
+          event.preventDefault();
+          select(next);
+          tabs[next].focus();
+        });
+      });
+    });
+
+    // Keep only the selected answer open within its own FAQ group.
+    const expandAnswer = (item, expanded) => {
+      item.classList.toggle('is-open', expanded);
+      item.querySelector('[data-faq-btn]').setAttribute('aria-expanded', String(expanded));
+      item.querySelector('[data-faq-body]').inert = !expanded;
+    };
+    document.querySelectorAll('[data-faq]').forEach((item, i) => {
+      const button = item.querySelector('[data-faq-btn]');
+      const answer = item.querySelector('[data-faq-body]');
+      if (!button || !answer) return;
+      answer.id = 'faq-answer-' + i;
+      button.setAttribute('aria-controls', answer.id);
+      expandAnswer(item, item.classList.contains('is-open'));
+      button.addEventListener('click', () => {
+        const opening = !item.classList.contains('is-open');
+        item.parentElement.querySelectorAll('[data-faq].is-open').forEach((other) => {
+          if (other !== item) expandAnswer(other, false);
+        });
+        expandAnswer(item, opening);
+      });
+    });
+
+    // Pointer-reactive specular spotlight ([data-spotlight]) + magnetic pull
+    if (isPointerFine && !prefersReducedMotion) {
+      document.querySelectorAll('[data-spotlight]').forEach((card) => {
+        card.addEventListener('pointermove', (e) => {
+          const r = card.getBoundingClientRect();
+          card.style.setProperty('--mx', `${(e.clientX - r.left).toFixed(1)}px`);
+          card.style.setProperty('--my', `${(e.clientY - r.top).toFixed(1)}px`);
+        }, { passive: true });
+      });
+
+      document.querySelectorAll('[data-magnetic]').forEach((el) => {
+        el.addEventListener('pointermove', (e) => {
+          const r = el.getBoundingClientRect();
+          const dx = (e.clientX - (r.left + r.width / 2)) * 0.16;
+          const dy = (e.clientY - (r.top + r.height / 2)) * 0.22;
+          el.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+        });
+        el.addEventListener('pointerleave', () => {
+          el.style.transform = '';
+        });
+      });
+
+      document.querySelectorAll('[data-tilt-card]').forEach((card) => {
+        card.addEventListener('pointermove', (e) => {
+          const r = card.getBoundingClientRect();
+          const nx = (e.clientX - r.left) / r.width - 0.5;
+          const ny = (e.clientY - r.top) / r.height - 0.5;
+          card.style.transform = `perspective(900px) rotateX(${(-ny * 5).toFixed(2)}deg) rotateY(${(nx * 6).toFixed(2)}deg) translateY(-3px)`;
+        });
+        card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+      });
+    }
+  };
+
+  const initSectionMotion = () => {
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) return;
+    document.querySelectorAll('.studio .my-4.grid').forEach(grid => {
+      Array.from(grid.children).forEach((item, index) => item.style.setProperty('--beat', index));
+    });
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('in-frame');
+        observer.unobserve(entry.target);
+      }
+    }, { threshold: .14 });
+    document.querySelectorAll('.studio, .instrument, .reach-map, .footer-brand').forEach(el => observer.observe(el));
+  };
+
+  const boot = () => {
+    initSectionMotion();
+
+
+    initMorphingHeader();
+    initScrollChoreography();
+    initRevealsAndCounters();
+    initInteractiveWidgets();
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
 })();

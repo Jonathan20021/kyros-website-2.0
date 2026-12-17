@@ -1,97 +1,150 @@
-<footer class="bg-white border-t border-[rgba(17,17,17,0.06)]">
-    <div class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 pt-16 sm:pt-20 lg:pt-24 pb-10">
+<?php
+// En las páginas que ya son un formulario de contacto, la llamada a la acción
+// del pie sobra: solo queda la marca, y el fondo sube para que el resplandor
+// siga detrás del logo.
+$footerCta = !in_array(current_path(), ['/contact', '/hablemos', '/mi-pagina-medica', '/productos'], true);
+?>
+<footer data-nav-theme="dark" class="relative overflow-hidden bg-[#010d23] px-4 pb-28 pt-16 text-white md:px-6 md:pt-[100px] lg:pb-12 lg:px-[100px]">
+    <!-- Exact Techwitpro Footer Atmospheric SVG -->
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 z-0">
+        <img src="<?= asset('img/tw/footer-bg.svg') ?>" alt="" class="absolute inset-x-0 bottom-0 w-full object-cover object-top opacity-90 <?= $footerCta ? 'top-0 h-full' : '-top-[220px] h-[calc(100%+220px)] md:-top-[260px] md:h-[calc(100%+260px)]' ?>" draggable="false" loading="lazy" decoding="async">
+    </div>
 
-        <!-- Big logo + CTA row -->
-        <div class="grid lg:grid-cols-12 gap-10 items-end pb-12 border-b border-[rgba(17,17,17,0.06)]">
-            <div class="lg:col-span-8">
-                <a href="<?= url('/') ?>" class="block font-medium tracking-[-0.04em] leading-[0.9]"
-                   style="color: var(--ink); font-size: clamp(3rem, 9vw, 7rem);">
-                    KYROS<span style="color: var(--orange);">.</span>
-                </a>
-                <p class="mt-6 max-w-md text-[14.5px] leading-relaxed" style="color: var(--ink-soft);">
-                    Construimos software, ciberseguridad e infraestructura para empresas que no pueden permitirse fallar.
-                </p>
+    <div class="relative z-10 mx-auto flex max-w-[1240px] flex-col gap-12 md:gap-[60px]">
+
+        <!-- Contacto y marca oficial -->
+        <div class="flex flex-col items-center gap-10 md:gap-12">
+            <?php if ($footerCta): ?>
+            <div class="flex max-w-[980px] flex-col items-center gap-8 text-center md:gap-10">
+                <h2 class="text-balance">
+                    <span class="block text-[clamp(24px,3.5vw,43px)] font-medium leading-[1.3] tracking-[-0.02em]">
+                        ¿Tienes un proyecto en mente?
+                    </span>
+                    <span class="text-display-accent mt-1 block text-[clamp(28px,4vw,48px)] leading-[1.1] tracking-[-0.04em]">
+                        Hablemos.
+                    </span>
+                </h2>
+
+                <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-[15px]">
+                    <?= tw_btn('Iniciar proyecto', url('/hablemos'), 'blue', 'phone') ?>
+                    <?= tw_btn('Contáctanos', url('/contact'), 'white', 'arrow') ?>
+                </div>
             </div>
-            <div class="lg:col-span-4 lg:text-right">
-                <div class="flex flex-col lg:items-end gap-3">
-                    <a href="<?= url('/hablemos') ?>" class="btn-orange group">
-                        <span class="text-roll">
-                            <span class="text-roll__inner">
-                                <span>Iniciar proyecto</span>
-                                <span>Iniciar proyecto</span>
-                            </span>
-                        </span>
-                        <span class="arrow-circle arrow-circle__orange">
-                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5l5 5-5 5"/></svg>
-                        </span>
-                    </a>
-                    <a href="tel:+18495024061" class="inline-flex items-center gap-2 text-[13px]" style="color: var(--ink-muted);">
-                        <?= icon('phone', 'w-3.5 h-3.5') ?> +1 (849) 502-4061
-                    </a>
+            <?php endif; ?>
+
+            <a class="footer-brand" href="<?= url('/') ?>" aria-label="KYROS Solutions · Inicio">
+                <img src="<?= asset('img/logo.png') ?>" width="399" height="123" alt="KYROS Solutions" loading="lazy" decoding="async">
+            </a>
+        </div>
+
+        <!-- 4-Column Regional Hubs Row with Circular Flag Emblems (Exact BLOCK 9 middle row) -->
+        <div class="grid grid-cols-1 gap-8 border-y border-white/15 py-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0">
+            <div class="flex flex-row items-center gap-4 sm:flex-col sm:items-start sm:gap-4 lg:pr-8 lg:border-r lg:border-white/20">
+                <!-- Dominican Republic Flag SVG -->
+                <span class="grid size-10 shrink-0 overflow-hidden rounded-full ring-1 ring-white/20">
+                    <svg viewBox="0 0 40 40" class="size-full"><rect width="17" height="17" fill="#002d62"/><rect x="23" width="17" height="17" fill="#ce1126"/><rect y="23" width="17" height="17" fill="#ce1126"/><rect x="23" y="23" width="17" height="17" fill="#002d62"/><rect x="17" width="6" height="40" fill="#ffffff"/><rect y="17" width="40" height="6" fill="#ffffff"/></svg>
+                </span>
+                <div>
+                    <p class="text-[18px] font-bold tracking-[-0.01em] md:text-[20px]">Sede principal</p>
+                    <p class="text-[13.5px] text-white/55">Santo Domingo, RD</p>
+                </div>
+            </div>
+
+            <div class="flex flex-row items-center gap-4 sm:flex-col sm:items-start sm:gap-4 lg:px-8 lg:border-r lg:border-white/20">
+                <img src="<?= asset('img/tw/flag-us.svg') ?>" alt="" class="size-10 shrink-0 rounded-full object-cover ring-1 ring-white/20">
+                <div>
+                    <p class="text-[18px] font-bold tracking-[-0.01em] md:text-[20px]">Estados Unidos</p>
+                    <p class="text-[13.5px] text-white/55">Soporte bilingüe</p>
+                </div>
+            </div>
+
+            <div class="flex flex-row items-center gap-4 sm:flex-col sm:items-start sm:gap-4 lg:px-8 lg:border-r lg:border-white/20">
+                <img src="<?= asset('img/tw/flag-ca.svg') ?>" alt="" class="size-10 shrink-0 rounded-full object-cover ring-1 ring-white/20">
+                <div>
+                    <p class="text-[18px] font-bold tracking-[-0.01em] md:text-[20px]">Canadá</p>
+                    <p class="text-[13.5px] text-white/55">Infraestructura y nube</p>
+                </div>
+            </div>
+
+            <div class="flex flex-row items-center gap-4 sm:flex-col sm:items-start sm:gap-4 lg:pl-8">
+                <span class="grid size-10 shrink-0 place-items-center rounded-full bg-[#0056fb]/25 text-[#8cb8ff] ring-1 ring-white/20">
+                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                </span>
+                <div>
+                    <p class="text-[18px] font-bold tracking-[-0.01em] md:text-[20px]">Latinoamérica</p>
+                    <p class="text-[13.5px] text-white/55">Atención remota 24/7</p>
                 </div>
             </div>
         </div>
 
-        <!-- Link columns -->
-        <div class="grid sm:grid-cols-2 md:grid-cols-4 gap-10 py-12 border-b border-[rgba(17,17,17,0.06)]">
-            <div>
-                <p class="text-[11px] font-mono uppercase tracking-[0.22em] mb-5" style="color: var(--ink-muted);">Contacto</p>
-                <div class="space-y-3">
-                    <a href="mailto:info@kyrosrd.com" class="block group">
-                        <span class="text-[16px] font-medium block transition-colors group-hover:text-[var(--orange)]" style="color: var(--ink);">info@kyrosrd.com</span>
-                        <span class="text-[12px] mt-0.5 block" style="color: var(--ink-muted);">Email general</span>
-                    </a>
-                    <a href="tel:+18495024061" class="block group">
-                        <span class="text-[16px] font-medium block transition-colors group-hover:text-[var(--orange)]" style="color: var(--ink);">+1 (849) 502-4061</span>
-                        <span class="text-[12px] mt-0.5 block" style="color: var(--ink-muted);">Llamada · WhatsApp</span>
-                    </a>
-                </div>
-            </div>
-            <div>
-                <p class="text-[11px] font-mono uppercase tracking-[0.22em] mb-5" style="color: var(--ink-muted);">Servicios</p>
-                <ul class="space-y-3">
-                    <li><a href="<?= url('/services/software-development') ?>" class="text-[14px] hover:text-[var(--orange)] transition-colors" style="color: var(--ink-soft);">Desarrollo de Software</a></li>
-                    <li><a href="<?= url('/services/cybersecurity') ?>" class="text-[14px] hover:text-[var(--orange)] transition-colors" style="color: var(--ink-soft);">Ciberseguridad</a></li>
-                    <li><a href="<?= url('/services/technical-support') ?>" class="text-[14px] hover:text-[var(--orange)] transition-colors" style="color: var(--ink-soft);">Soporte 24/7</a></li>
-                    <li><a href="<?= url('/services/network-infrastructure') ?>" class="text-[14px] hover:text-[var(--orange)] transition-colors" style="color: var(--ink-soft);">Infraestructura</a></li>
-                    <li><a href="<?= url('/services/social-media') ?>" class="text-[14px] hover:text-[var(--orange)] transition-colors" style="color: var(--ink-soft);">Redes Sociales</a></li>
-                    <li><a href="<?= url('/services/medical-websites') ?>" class="text-[14px] hover:text-[var(--orange)] transition-colors" style="color: var(--ink-soft);">Webs para Médicos</a></li>
+        <!-- 4 Link Columns (Exact BLOCK 9 structure including yellow #ffb619 tag & social icons) -->
+        <div class="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4 lg:gap-[80px]">
+            <div class="flex flex-col gap-5">
+                <p class="text-[18px] font-bold tracking-[-0.01em] md:text-[22px]">Enlaces rápidos</p>
+                <ul class="flex flex-col gap-4">
+                    <li><a class="inline-flex items-center gap-2 text-[15px] text-white/70 transition md:text-[17px] hover:text-white" href="<?= url('/') ?>">Inicio</a></li>
+                    <li><a class="inline-flex items-center gap-2 text-[15px] text-white/70 transition md:text-[17px] hover:text-white" href="<?= url('/about') ?>">Nosotros</a></li>
+                    <li><a class="inline-flex items-center gap-2 text-[15px] text-white/70 transition md:text-[17px] hover:text-white" href="<?= url('/proyectos') ?>">Casos de estudio</a></li>
+                    <li><a class="inline-flex items-center gap-2 text-[15px] text-white/70 transition md:text-[17px] hover:text-white" href="<?= url('/productos') ?>">Productos KYROS</a></li>
+                    <li><a class="inline-flex items-center gap-2 text-[15px] text-white/70 transition md:text-[17px] hover:text-white" href="<?= url('/blog') ?>">Blog técnico</a></li>
+                    <li><a href="<?= url('/hablemos') ?>" class="text-white/75 hover:text-white">Iniciar proyecto</a></li>
+                    <li><a class="inline-flex items-center gap-2 text-[15px] text-white/70 transition md:text-[17px] hover:text-white" href="<?= url('/contact') ?>">Contacto</a></li>
                 </ul>
             </div>
-            <div>
-                <p class="text-[11px] font-mono uppercase tracking-[0.22em] mb-5" style="color: var(--ink-muted);">Empresa</p>
-                <ul class="space-y-3">
-                    <li><a href="<?= url('/about') ?>" class="text-[14px] hover:text-[var(--orange)] transition-colors" style="color: var(--ink-soft);">Nosotros</a></li>
-                    <li><a href="<?= url('/proyectos') ?>" class="text-[14px] hover:text-[var(--orange)] transition-colors" style="color: var(--ink-soft);">Proyectos</a></li>
-                    <li><a href="<?= url('/blog') ?>" class="text-[14px] hover:text-[var(--orange)] transition-colors" style="color: var(--ink-soft);">Blog</a></li>
-                    <li><a href="<?= url('/contact') ?>" class="text-[14px] hover:text-[var(--orange)] transition-colors" style="color: var(--ink-soft);">Contacto</a></li>
+
+            <div class="flex flex-col gap-5">
+                <p class="text-[18px] font-bold tracking-[-0.01em] md:text-[22px]">Servicios</p>
+                <ul class="flex flex-col gap-4">
+                    <li><a class="text-[15px] text-white/70 transition md:text-[17px] hover:text-white" href="<?= url('/services/software-development') ?>">Desarrollo de Software</a></li>
+                    <li><a class="text-[15px] text-white/70 transition md:text-[17px] hover:text-white" href="<?= url('/services/cybersecurity') ?>">Ciberseguridad</a></li>
+                    <li><a class="text-[15px] text-white/70 transition md:text-[17px] hover:text-white" href="<?= url('/services/technical-support') ?>">Soporte Técnico 24/7</a></li>
+                    <li><a class="text-[15px] text-white/70 transition md:text-[17px] hover:text-white" href="<?= url('/services/network-infrastructure') ?>">Infraestructura de Redes</a></li>
+                    <li><a class="text-[15px] text-white/70 transition md:text-[17px] hover:text-white" href="<?= url('/services/medical-websites') ?>">Webs para Médicos</a></li>
+                    <li><a class="text-[15px] text-white/70 transition md:text-[17px] hover:text-white" href="<?= url('/services/social-media') ?>">Redes Sociales</a></li>
                 </ul>
             </div>
-            <div>
-                <p class="text-[11px] font-mono uppercase tracking-[0.22em] mb-5" style="color: var(--ink-muted);">Social</p>
-                <div class="flex items-center gap-2">
-                    <a href="https://www.linkedin.com/company/kyrossolutions" target="_blank" rel="noopener" aria-label="LinkedIn"
-                       class="w-10 h-10 rounded-full flex items-center justify-center bg-[#FAFAFA] hover:bg-[var(--orange)] hover:text-white transition-colors border border-[rgba(17,17,17,0.06)]" style="color: var(--ink);">
-                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
-                    </a>
-                    <a href="#" aria-label="Instagram" class="w-10 h-10 rounded-full flex items-center justify-center bg-[#FAFAFA] hover:bg-[var(--orange)] hover:text-white transition-colors border border-[rgba(17,17,17,0.06)]" style="color: var(--ink);">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="18" cy="6" r="1" fill="currentColor"/></svg>
-                    </a>
-                    <a href="https://wa.me/18495024061" target="_blank" rel="noopener" aria-label="WhatsApp"
-                       class="w-10 h-10 rounded-full flex items-center justify-center bg-[#FAFAFA] hover:bg-[#25D366] hover:text-white transition-colors border border-[rgba(17,17,17,0.06)]" style="color: var(--ink);">
-                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448L.057 24z"/></svg>
-                    </a>
-                </div>
+
+            <div class="flex flex-col gap-5">
+                <p class="text-[18px] font-bold tracking-[-0.01em] md:text-[22px]">Contacto y legal</p>
+                <ul class="flex flex-col gap-4">
+                    <li><a href="tel:+<?= kyros_phone_digits() ?>" class="text-[15px] text-white/70 transition md:text-[17px] hover:text-white">+1 <?= KYROS_PHONE ?></a></li>
+                    <li><a href="mailto:info@kyrosrd.com" class="text-[15px] text-white/70 transition md:text-[17px] hover:text-white">info@kyrosrd.com</a></li>
+                    <li><a href="<?= url('/mi-pagina-medica') ?>" class="text-[15px] text-white/70 transition md:text-[17px] hover:text-white">Portal Médico</a></li>
+                    <li><a href="<?= url('/privacy') ?>" class="text-[15px] text-white/70 transition md:text-[17px] hover:text-white">Privacidad</a></li>
+                    <li><a href="<?= url('/terms') ?>" class="text-[15px] text-white/70 transition md:text-[17px] hover:text-white">Términos</a></li>
+                </ul>
+            </div>
+
+            <div class="flex flex-col gap-5">
+                <p class="text-[18px] font-bold tracking-[-0.01em] md:text-[22px]">Encuéntranos</p>
+                <ul class="flex flex-col gap-4">
+                    <li>
+                        <a href="https://www.linkedin.com/company/kyrossolutions" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-[15px] text-white/70 transition md:text-[17px] hover:text-white">
+                            <img src="<?= asset('img/tw/icon-linkedin.svg') ?>" alt="" class="size-6">LinkedIn
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://www.instagram.com/kyrossolutions" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-[15px] text-white/70 transition md:text-[17px] hover:text-white">
+                            <img src="<?= asset('img/tw/icon-instagram.svg') ?>" alt="" class="size-6">Instagram
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://wa.me/<?= kyros_phone_digits() ?>" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-[15px] text-white/70 transition md:text-[17px] hover:text-white">
+                            <?= icon('whatsapp', 'size-6') ?>WhatsApp
+                        </a>
+                    </li>
+                </ul>
             </div>
         </div>
 
-        <!-- Bottom strip -->
-        <div class="flex flex-col md:flex-row justify-between items-center gap-4 pt-8">
-            <p class="text-[12px] font-mono" style="color: var(--ink-muted);">© <?= date('Y') ?> KYROS Solutions · Santo Domingo, RD</p>
-            <span class="inline-flex items-center gap-2 text-[12px] font-mono" style="color: var(--ink-muted);">
-                <span class="w-1.5 h-1.5 rounded-full bg-[#10B981]" style="box-shadow: 0 0 0 3px rgba(16,185,129,0.18);"></span>
-                Todos los sistemas operativos
-            </span>
+        <!-- Bottom Bar with Deck CTA (Exact BLOCK 9 bottom) -->
+        <div class="flex flex-col gap-6 border-t border-white/15 pt-8 md:flex-row md:items-center md:justify-between">
+            <p class="text-[14px] font-light opacity-70">© 2016–<?= date('Y') ?> KYROS Solutions. Todos los derechos reservados.</p>
+            <a href="<?= url('/hablemos') ?>" class="inline-flex items-center gap-2.5 text-[17px] font-bold transition hover:opacity-80">
+                <span class="grid size-10 place-items-center rounded-full bg-white text-[#010d23]"><?= icon('arrow-up-right','size-5') ?></span>
+                <span>Solicitar una propuesta</span>
+            </a>
         </div>
+
     </div>
 </footer>

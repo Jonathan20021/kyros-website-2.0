@@ -15,7 +15,6 @@
 
   const progress   = form.querySelector('[data-brief-progress]');
   const fill       = form.querySelector('[data-brief-fill]');
-  const dots       = form.querySelector('[data-brief-dots]');
   const counter    = form.querySelector('[data-brief-count]');
   const pctOut     = form.querySelector('[data-brief-pct]');
   const btnPrev    = form.querySelector('[data-brief-prev]');
@@ -24,7 +23,17 @@
   const submitLbl  = form.querySelector('[data-brief-submit-label]');
   const rail       = document.querySelector('[data-brief-rail]');
 
+  const scrollBehavior = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
   let current = 0;
+
+  // Keep the fixed contact shortcut off the form controls on narrow screens.
+  const shortcut = document.querySelector('[data-bubble]');
+  if (shortcut && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      shortcut.classList.toggle('over-brief', entry.isIntersecting);
+    });
+    observer.observe(form);
+  }
 
   /* ── Currency toggle ────────────────────────────────────── */
   // Both label sets are already in the DOM, so switching costs no request
@@ -58,9 +67,12 @@
     if (!field) return;
     const p = document.createElement('p');
     p.className = 'brief-err';
+    p.setAttribute('role', 'alert');
     p.dataset.briefJsErr = '1';
     p.textContent = msg;
-    (field.querySelector('.brief-meta') || field).appendChild(p);
+    const group = field.querySelector('.brief-cards');
+    if (group) group.before(p);
+    else field.appendChild(p);
     if (el.classList) el.classList.add('is-invalid');
   };
 
@@ -68,7 +80,11 @@
     const field = el.closest('.brief-field') || el.closest('.brief-step');
     if (!field) return;
     field.querySelectorAll('[data-brief-js-err]').forEach(n => n.remove());
-    if (el.classList) el.classList.remove('is-invalid');
+    if (el.dataset.briefRequiredGroup) {
+      field.querySelectorAll('[data-brief-required-group].is-invalid').forEach(input => input.classList.remove('is-invalid'));
+    } else {
+      el.classList.remove('is-invalid');
+    }
   };
 
   // Mirrors BriefController::validate — the server stays the authority.
@@ -117,7 +133,7 @@
     if (firstBad) {
       const focusTarget = firstBad.type === 'checkbox' || firstBad.type === 'radio'
         ? firstBad.closest('label') : firstBad;
-      (focusTarget || firstBad).scrollIntoView({ behavior: 'smooth', block: 'center' });
+      (focusTarget || firstBad).scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
       if (firstBad.focus) setTimeout(() => firstBad.focus({ preventScroll: true }), 200);
     }
     return ok;
@@ -141,20 +157,16 @@
     if (counter) counter.textContent = `Paso ${current + 1} de ${steps.length}`;
     if (pctOut)  pctOut.textContent = Math.round(pct) + '%';
 
-    if (dots) {
-      [...dots.children].forEach((d, i) => {
-        d.classList.toggle('is-active', i === current);
-        d.classList.toggle('is-done', i < current);
-      });
-    }
-
     if (rail) {
       [...rail.children].forEach((li, i) => {
         li.classList.toggle('is-active', i === current);
         li.classList.toggle('is-done', i < current);
         const bullet = li.querySelector('.brief-rail__bullet');
         if (bullet) bullet.innerHTML = i < current ? CHECK_SVG : String(i + 1);
-        li.style.cursor = i < current ? 'pointer' : 'default';
+        const button = li.querySelector('button');
+        button.disabled = i >= current;
+        if (i === current) button.setAttribute('aria-current', 'step');
+        else button.removeAttribute('aria-current');
       });
     }
 
@@ -167,34 +179,28 @@
   const goTo = (index, animate = true) => {
     current = Math.max(0, Math.min(index, steps.length - 1));
     render(animate);
+    if (animate) {
+      const title = steps[current].querySelector('.brief-step__title');
+      title.tabIndex = -1;
+      title.focus({ preventScroll: true });
+      form.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+    }
   };
 
   /* ── Wire up ────────────────────────────────────────────── */
 
-  if (progress) {
-    progress.hidden = false;
-    steps.forEach((_, i) => {
-      const d = document.createElement('span');
-      d.className = 'brief-progress__step';
-      d.textContent = `${i + 1}. ${STEP_LABELS[i] || 'Paso ' + (i + 1)}`;
-      dots.appendChild(d);
-    });
-  }
+  if (progress) progress.hidden = false;
 
   if (rail) {
     rail.closest('.brief-rail')?.removeAttribute('aria-hidden');
     steps.forEach((_, i) => {
       const li = document.createElement('li');
       li.className = 'brief-rail__item';
-      li.innerHTML = `<span class="brief-rail__bullet">${i + 1}</span><span>${STEP_LABELS[i] || 'Paso ' + (i + 1)}</span>`;
-      // Jumping back to a finished step is safe; jumping forward would skip validation.
-      li.addEventListener('click', () => {
-        if (i < current) {
-          goTo(i);
-          form.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      });
-      li.style.cursor = 'default';
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.innerHTML = `<span class="brief-rail__bullet" aria-hidden="true"></span>${STEP_LABELS[i] || 'Paso ' + (i + 1)}`;
+      button.addEventListener('click', () => { if (i < current) goTo(i); });
+      li.appendChild(button);
       rail.appendChild(li);
     });
   }
@@ -202,18 +208,16 @@
   btnNext?.addEventListener('click', () => {
     if (!validateStep(current)) return;
     goTo(current + 1);
-    form.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
   btnPrev?.addEventListener('click', () => {
     goTo(current - 1);
-    form.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
   // Enter should advance, not submit early — except on the last step.
   form.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter') return;
-    if (e.target.tagName === 'TEXTAREA') return;
+    if (e.target.matches('textarea, button, a')) return;
     if (current < steps.length - 1) {
       e.preventDefault();
       btnNext?.click();

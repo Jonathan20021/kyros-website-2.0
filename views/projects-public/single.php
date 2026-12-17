@@ -1,105 +1,130 @@
-<?php require_once base_path('views/partials/icons.php'); $p = $project; ?>
+<?php
+require_once base_path('views/partials/icons.php');
+$p = $project;
+$host = parse_url($p['external_url'] ?? '', PHP_URL_HOST) ?: '';
+$host = preg_replace('/^www\./i', '', $host);
+$theme = $p['color_theme'] ?? 'dark';
 
-<article class="bg-white pt-28 sm:pt-36 pb-16 sm:pb-20">
-    <div class="max-w-[1000px] mx-auto px-5 sm:px-8 lg:px-12">
+// Siguiente caso, en el mismo orden que /proyectos.
+$allProjects = array_values(Project::published());
+$slugs = array_column($allProjects, 'slug');
+$pos = array_search($p['slug'], $slugs, true);
+$next = ($pos !== false && count($allProjects) > 1) ? $allProjects[($pos + 1) % count($allProjects)] : null;
+?>
 
-        <div class="flex items-center gap-3 mb-6 text-[13px]" style="color: var(--ink-muted);">
-            <a href="<?= url('/proyectos') ?>" class="hover:text-[#F26522]">← Proyectos</a>
-            <?php if (!empty($p['category'])): ?>
-                <span>·</span><span class="font-medium" style="color: var(--ink);"><?= e($p['category']) ?></span>
-            <?php endif; ?>
-        </div>
+<!-- PROJECT SINGLE MIDNIGHT HERO -->
+<section data-nav-theme="dark" class="tw-page-hero tw-page-hero--rise">
+    <?php partial('page-hero-bg'); ?>
 
-        <div class="grid lg:grid-cols-[1fr_280px] gap-8 mb-10">
-            <div>
-                <h1 class="font-medium leading-[1.05] tracking-[-0.03em] text-balance mb-5"
-                    style="color: var(--ink); font-size: clamp(2rem, 5vw, 3.5rem);">
-                    <?= e($p['title']) ?>
-                </h1>
-                <?php if (!empty($p['description'])): ?>
-                    <p class="text-[17px] sm:text-[19px] leading-[1.5]" style="color: var(--ink-soft);">
-                        <?= e($p['description']) ?>
-                    </p>
+    <div class="relative z-10 mx-auto max-w-[1160px] px-4 md:px-6">
+        <a href="<?= url('/proyectos') ?>" class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-4 py-1.5 text-[13px] font-medium text-[#d7e5ff] transition-colors hover:bg-white/10 hover:text-white">
+            <?= icon('arrow-right', 'size-3.5 rotate-180') ?>
+            <span>Todos los proyectos</span>
+        </a>
+
+        <h1 class="mt-6 max-w-[880px] text-balance text-[clamp(32px,4.8vw,60px)] font-semibold leading-[1.08] tracking-[-0.025em] uppercase text-white">
+            <?= e($p['title']) ?>
+        </h1>
+        <?php if (!empty($p['description'])): ?>
+            <p class="mt-4 max-w-[720px] text-[17px] leading-[1.6] text-[#d3d5dd] sm:text-[18px]">
+                <?= e($p['description']) ?>
+            </p>
+        <?php endif; ?>
+    </div>
+</section>
+
+<article data-nav-theme="light" class="ky-surface-light case-rise">
+    <div class="ky-wrap">
+        <div class="case-detail-grid">
+            <div class="min-w-0">
+                <div class="case-photo mb-10" data-theme="<?= e($theme) ?>">
+                    <div class="case-bar" aria-hidden="true">
+                        <span class="case-dots"><i></i><i></i><i></i></span>
+                        <span class="case-address"></span>
+                        <span class="case-host"><?= e($host ?: 'kyrosrd.com') ?></span>
+                        <?php if (!empty($p['year'])): ?><span><?= e((string) $p['year']) ?></span><?php endif; ?>
+                    </div>
+                    <img src="<?= e(project_cover($p)) ?>" alt="<?= e('Captura del sitio de ' . $p['title']) ?>" width="1900" height="905" fetchpriority="high" decoding="async">
+                </div>
+
+                <?php if (!empty($p['content'])): ?>
+                    <div class="prose-kyros max-w-[68ch]"><?= $p['content'] ?></div>
                 <?php endif; ?>
             </div>
 
-            <aside class="lg:border-l lg:pl-8 border-[rgba(17,17,17,0.10)] space-y-4 text-[13px]">
-                <?php if (!empty($p['client'])): ?>
-                    <div>
-                        <div class="text-[11px] font-mono uppercase tracking-[0.16em] mb-1" style="color: var(--ink-muted);">Cliente</div>
-                        <div class="font-medium" style="color: var(--ink);"><?= e($p['client']) ?></div>
-                    </div>
-                <?php endif; ?>
-                <?php if (!empty($p['year'])): ?>
-                    <div>
-                        <div class="text-[11px] font-mono uppercase tracking-[0.16em] mb-1" style="color: var(--ink-muted);">Año</div>
-                        <div class="font-medium" style="color: var(--ink);"><?= e($p['year']) ?></div>
-                    </div>
-                <?php endif; ?>
-                <?php if (!empty($p['metric'])): ?>
-                    <div>
-                        <div class="text-[11px] font-mono uppercase tracking-[0.16em] mb-1" style="color: var(--ink-muted);">Resultado</div>
-                        <div class="font-medium" style="color: #F26522;"><?= e($p['metric']) ?></div>
-                    </div>
-                <?php endif; ?>
-                <?php if (!empty($p['tags'])): ?>
-                    <div>
-                        <div class="text-[11px] font-mono uppercase tracking-[0.16em] mb-2" style="color: var(--ink-muted);">Tags</div>
-                        <div class="flex flex-wrap gap-1.5">
-                            <?php foreach (array_map('trim', explode(',', $p['tags'])) as $tag): if ($tag): ?>
-                                <span class="px-2 py-1 rounded bg-gray-100 text-[11px] font-medium" style="color: var(--ink-soft);">#<?= e($tag) ?></span>
-                            <?php endif; endforeach; ?>
+            <aside class="case-spec-panel" aria-label="Ficha técnica del proyecto">
+                <h2 class="text-[19px] font-semibold tracking-[-0.02em] text-white mb-5">Ficha del proyecto</h2>
+
+                <dl class="case-spec-list">
+                    <?php if (!empty($p['client'])): ?>
+                        <div class="case-spec-item">
+                            <dt class="case-spec-term">Cliente</dt>
+                            <dd class="case-spec-val"><?= e($p['client']) ?></dd>
                         </div>
-                    </div>
-                <?php endif; ?>
-                <?php if (!empty($p['external_url'])): ?>
-                    <a href="<?= e($p['external_url']) ?>" target="_blank" rel="noopener" class="inline-flex items-center gap-2 text-[#F26522] font-medium hover:underline">
-                        Visitar sitio →
+                    <?php endif; ?>
+                    <?php if (!empty($p['year'])): ?>
+                        <div class="case-spec-item">
+                            <dt class="case-spec-term">Año de entrega</dt>
+                            <dd class="case-spec-val"><?= e((string) $p['year']) ?></dd>
+                        </div>
+                    <?php endif; ?>
+                    <?php if (!empty($p['metric'])): ?>
+                        <div class="case-spec-item">
+                            <dt class="case-spec-term">Impacto verificado</dt>
+                            <dd class="case-spec-val case-spec-val--accent"><?= e($p['metric']) ?></dd>
+                        </div>
+                    <?php endif; ?>
+                    <?php if (!empty($p['tags'])): ?>
+                        <div class="case-spec-item">
+                            <dt class="case-spec-term mb-2.5">Disciplinas aplicadas</dt>
+                            <dd class="flex flex-wrap gap-1.5">
+                                <?php foreach (array_map('trim', explode(',', $p['tags'])) as $tag): if ($tag): ?>
+                                    <span class="rounded-full border border-[#8fbaff]/30 bg-[#0d2b63]/75 px-3 py-1 text-[12px] font-semibold text-[#dceaff]"><?= e($tag) ?></span>
+                                <?php endif; endforeach; ?>
+                            </dd>
+                        </div>
+                    <?php endif; ?>
+                </dl>
+
+                <div class="mt-6 space-y-3 border-t border-white/15 pt-5">
+                    <?php if (!empty($p['external_url'])): ?>
+                        <?= tw_btn('Visitar sitio', $p['external_url'], 'blue', 'arrow', 'w-full', 'target="_blank" rel="noopener noreferrer"') ?>
+                    <?php endif; ?>
+                    <a href="<?= url('/hablemos#form') ?>" class="contact-rail__brief-link w-full justify-center">
+                        <span>Solicitar un proyecto similar</span>
+                        <?= icon('arrow-up-right', 'size-4') ?>
                     </a>
-                <?php endif; ?>
+                </div>
             </aside>
-        </div>
-
-        <?php if (!empty($p['cover_image'])): ?>
-            <img src="<?= e($p['cover_image']) ?>" alt="<?= e($p['title']) ?>" class="w-full rounded-2xl mb-10 object-cover" style="max-height: 540px;">
-        <?php endif; ?>
-
-        <div class="prose-blog">
-            <?= $p['content'] ?? '<p>Detalle del proyecto próximamente.</p>' ?>
         </div>
     </div>
 </article>
 
-<section class="bg-[#EFEFEF] py-14 relative overflow-hidden">
-    <div class="hero-canvas" aria-hidden="true">
-        <div class="hero-canvas__chroma"></div>
-        <div class="hero-canvas__grain"></div>
-    </div>
-    <div class="relative z-10 max-w-[1000px] mx-auto px-5 sm:px-8 text-center">
-        <h3 class="font-medium text-[clamp(1.5rem,3vw,2.25rem)] tracking-tight leading-tight mb-5" style="color: var(--ink);">
-            ¿Tienes un proyecto similar?
-        </h3>
-        <a href="<?= url('/contact') ?>" class="btn-orange group inline-flex">
-            <span class="text-roll">
-                <span class="text-roll__inner">
-                    <span>Hablemos</span><span>Hablemos</span>
-                </span>
-            </span>
-            <span class="arrow-circle arrow-circle__orange">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5l5 5-5 5"/></svg>
-            </span>
+<?php if ($next):
+    $nextHost = preg_replace('/^www\./i', '', parse_url($next['external_url'] ?? '', PHP_URL_HOST) ?: '');
+?>
+<section data-nav-theme="light" class="ky-surface-tint case-next-wrap" aria-label="Siguiente proyecto">
+    <div class="ky-wrap">
+        <a class="case-next group" href="<?= e(url('/proyectos/' . $next['slug'])) ?>">
+            <div class="case-next__text">
+                <span class="case-next__label">Siguiente proyecto <?= icon('arrow-right', 'size-4') ?></span>
+                <h2 class="case-next__title"><?= e($next['title']) ?></h2>
+                <?php if (!empty($next['description'])): ?>
+                    <p class="case-next__desc"><?= e($next['description']) ?></p>
+                <?php endif; ?>
+            </div>
+            <div class="case-photo case-next__photo" data-theme="<?= e($next['color_theme'] ?? 'dark') ?>" aria-hidden="true">
+                <div class="case-bar">
+                    <span class="case-dots"><i></i><i></i><i></i></span>
+                    <span class="case-address"></span>
+                    <span class="case-host"><?= e($nextHost) ?></span>
+                </div>
+                <img src="<?= e(project_cover($next)) ?>" alt="" width="1900" height="905" loading="lazy" decoding="async">
+            </div>
         </a>
+        <div class="mt-8 flex justify-center">
+            <a href="<?= url('/proyectos') ?>" class="ky-link">Ver todos los proyectos <?= icon('arrow-up-right', 'size-5') ?></a>
+        </div>
     </div>
 </section>
-
-<style>
-    .prose-blog { color: var(--ink); font-size: 17px; line-height: 1.75; }
-    .prose-blog h2, .prose-blog h3 { color: var(--ink); margin: 2em 0 0.75em; font-weight: 600; letter-spacing: -0.02em; }
-    .prose-blog h2 { font-size: 1.7rem; }
-    .prose-blog h3 { font-size: 1.3rem; }
-    .prose-blog p { margin: 0 0 1.25em; }
-    .prose-blog a { color: #F26522; text-decoration: underline; }
-    .prose-blog ul, .prose-blog ol { margin: 0 0 1.5em 1.5em; }
-    .prose-blog li { margin-bottom: 0.5em; }
-    .prose-blog img { border-radius: 12px; margin: 1.5em 0; max-width: 100%; height: auto; }
-</style>
+<?php endif; ?>

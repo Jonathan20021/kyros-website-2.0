@@ -1,139 +1,105 @@
 <?php require_once base_path('views/partials/icons.php'); ?>
 
-<article class="bg-white pt-28 sm:pt-36 pb-16 sm:pb-20">
-    <div class="max-w-[820px] mx-auto px-5 sm:px-8">
+<!-- BLOG ARTICLE MIDNIGHT HERO -->
+<section data-nav-theme="dark" class="tw-page-hero">
+    <?php partial('page-hero-bg'); ?>
 
-        <!-- Breadcrumb / meta -->
-        <div class="flex items-center gap-3 mb-6 text-[13px]" style="color: var(--ink-muted);">
-            <a href="<?= url('/blog') ?>" class="hover:text-[#F26522]">← Blog</a>
+    <div class="relative z-10 mx-auto max-w-[820px] px-4 md:px-6">
+        <div class="flex flex-wrap items-center gap-2.5 text-[13px]">
+            <a href="<?= url('/blog') ?>" class="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.05] px-3.5 py-1 font-medium text-[#d7e5ff] transition-colors hover:bg-white/10 hover:text-white">
+                <?= icon('arrow-right', 'size-3.5 rotate-180') ?>
+                <span>Blog</span>
+            </a>
             <?php if (!empty($post['category_name'])): ?>
-                <span>·</span>
-                <a href="<?= url('/blog/categoria/' . $post['category_slug']) ?>" class="font-medium" style="color: <?= e($post['category_color'] ?? '#F26522') ?>;"><?= e($post['category_name']) ?></a>
+                <a href="<?= url('/blog/categoria/' . $post['category_slug']) ?>" class="rounded-full bg-[#0056fb]/30 px-3.5 py-1 font-semibold text-[#9ec5ff] hover:bg-[#0056fb]/45"><?= e($post['category_name']) ?></a>
             <?php endif; ?>
         </div>
 
-        <h1 class="font-medium leading-[1.08] tracking-[-0.03em] text-balance mb-6"
-            style="color: var(--ink); font-size: clamp(2rem, 5vw, 3.5rem);">
+        <h1 class="mt-5 text-balance text-[clamp(30px,4.6vw,54px)] font-semibold leading-[1.1] tracking-[-0.032em] text-white">
             <?= e($post['title']) ?>
         </h1>
 
         <?php if (!empty($post['excerpt'])): ?>
-            <p class="text-[18px] sm:text-[20px] leading-[1.5] mb-8 font-medium" style="color: var(--ink-soft);">
+            <p class="mt-4 max-w-[68ch] text-[17.5px] leading-[1.6] text-[#d3d5dd]">
                 <?= e($post['excerpt']) ?>
             </p>
         <?php endif; ?>
 
-        <!-- Meta line -->
-        <div class="flex items-center gap-3 pb-8 mb-10 border-b border-[rgba(17,17,17,0.08)]">
-            <div class="w-10 h-10 rounded-full bg-[#F26522] text-white flex items-center justify-center font-semibold text-[14px]">
+        <div class="mt-7 flex items-center gap-3.5 border-t border-white/15 pt-5">
+            <div class="grid size-10 place-items-center rounded-full bg-[#0056fb] text-[15px] font-bold text-white">
                 <?= e(strtoupper(substr($post['author_name'] ?? 'K', 0, 1))) ?>
             </div>
-            <div class="flex-1">
-                <div class="text-[14px] font-medium" style="color: var(--ink);"><?= e($post['author_name'] ?? 'KYROS Solutions') ?></div>
-                <div class="text-[12px]" style="color: var(--ink-muted);">
-                    <?= e(date('d \d\e F, Y', strtotime($post['published_at'] ?? $post['created_at']))) ?>
-                    · <?= (int)$post['reading_time'] ?> min de lectura
-                    · <?= (int)$post['views'] ?> vistas
+            <div>
+                <div class="text-[14.5px] font-semibold text-white"><?= e($post['author_name'] ?? 'KYROS Solutions') ?></div>
+                <div class="text-[12.5px] text-[#b9cde9] tabular-nums">
+                    <time datetime="<?= e(date('Y-m-d', strtotime($post['published_at'] ?? $post['created_at']))) ?>"><?= e(fecha_es($post['published_at'] ?? $post['created_at'], true)) ?></time>
+                    · <?= (int) $post['reading_time'] ?> min de lectura
                 </div>
             </div>
         </div>
+    </div>
+</section>
 
+<div class="reading-progress" aria-hidden="true"></div>
+
+<article data-nav-theme="light" class="ky-surface-light">
+    <div class="mx-auto max-w-[820px] px-4 md:px-6">
         <?php if (!empty($post['cover_image'])): ?>
-            <img src="<?= e($post['cover_image']) ?>" alt="<?= e($post['title']) ?>" class="w-full rounded-2xl mb-10 object-cover" style="max-height: 480px;">
+            <img src="<?= e($post['cover_image']) ?>" alt="<?= e($post['title']) ?>" class="mb-10 w-full rounded-[16px] border border-[#c8d7ec] object-cover" style="max-height: 460px;">
         <?php endif; ?>
 
-        <!-- Rich content (Quill HTML) -->
-        <div class="prose-blog">
+        <div class="prose-kyros max-w-[70ch]">
             <?= $post['content'] ?? '' ?>
         </div>
 
-        <!-- Share / tags -->
         <?php if (!empty($post['tags'])): ?>
-            <div class="mt-12 pt-8 border-t border-[rgba(17,17,17,0.08)] flex flex-wrap gap-2">
+            <div class="mt-12 flex flex-wrap gap-2 border-t border-[#c8d7ec] pt-8">
                 <?php foreach (array_map('trim', explode(',', $post['tags'])) as $tag): if ($tag): ?>
-                    <span class="px-3 py-1 rounded-full bg-gray-100 text-[12px] font-medium" style="color: var(--ink-soft);">#<?= e($tag) ?></span>
+                    <span class="rounded-full bg-[#e6f0ff] px-3.5 py-1 text-[12.5px] font-semibold text-[#004fdb]">#<?= e($tag) ?></span>
                 <?php endif; endforeach; ?>
             </div>
         <?php endif; ?>
 
-        <!-- Author card -->
-        <?php if (!empty($post['author_name'])): ?>
-            <div class="mt-12 p-6 rounded-2xl bg-[#FAFAFA] border border-[rgba(17,17,17,0.06)] flex items-center gap-4">
-                <div class="w-14 h-14 rounded-full bg-[#F26522] text-white flex items-center justify-center font-semibold text-[18px]">
-                    <?= e(strtoupper(substr($post['author_name'], 0, 1))) ?>
-                </div>
-                <div>
-                    <div class="font-medium text-[15px]" style="color: var(--ink);"><?= e($post['author_name']) ?></div>
-                    <div class="text-[13px]" style="color: var(--ink-muted);">
-                        <?= e($post['author_bio'] ?? 'Equipo KYROS Solutions') ?>
-                    </div>
-                </div>
+        <div class="ky-caribe-panel mt-14">
+            <h2>¿Necesitas apoyo de ingeniería <em>en este tema?</em></h2>
+            <p>Conversa directamente con nuestro equipo senior y recibe una hoja de ruta técnica en 48 horas.</p>
+            <div class="mt-6 flex flex-wrap gap-3.5">
+                <?= tw_btn('Describir mi proyecto', url('/hablemos#form'), 'blue', 'arrow') ?>
+                <?= tw_btn('Contacto directo', url('/contact#form'), 'glass', 'arrow') ?>
             </div>
-        <?php endif; ?>
+        </div>
     </div>
 </article>
 
-<!-- Related posts -->
 <?php if (!empty($related)): ?>
-    <section class="bg-[#F5F5F5] py-16 sm:py-20">
-        <div class="max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-12">
-            <h2 class="font-medium leading-tight tracking-tight mb-10" style="color: var(--ink); font-size: clamp(1.5rem, 3vw, 2.25rem);">
-                También te puede interesar
-            </h2>
-            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-                <?php foreach ($related as $rp): ?>
-                    <a href="<?= url('/blog/' . $rp['slug']) ?>" class="group">
-                        <div class="rounded-2xl overflow-hidden bg-gray-100 mb-4" style="aspect-ratio: 16/10;">
-                            <?php if (!empty($rp['cover_image'])): ?>
-                                <img src="<?= e($rp['cover_image']) ?>" alt="" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
-                            <?php else: ?>
-                                <div class="w-full h-full" style="background: linear-gradient(135deg, <?= e($rp['category_color'] ?? '#F26522') ?>22, transparent);"></div>
+<section data-nav-theme="light" class="ky-surface-tint">
+    <div class="ky-wrap">
+        <h2 class="mb-8 text-[28px] font-bold tracking-[-0.025em] text-[#010d23]">Artículos relacionados</h2>
+        <?php $artFor = fn(array $p): string => ['arquitectura' => 'software-development', 'ciberseguridad' => 'cybersecurity', 'infraestructura' => 'network-infrastructure'][$p['category_slug'] ?? ''] ?? 'caribe'; ?>
+        <div class="grid gap-6 sm:grid-cols-2 <?= count($related) >= 3 ? 'lg:grid-cols-3' : '' ?>">
+            <?php foreach ($related as $rp): ?>
+                <a href="<?= url('/blog/' . $rp['slug']) ?>" class="journal-card work-card group">
+                    <div class="aspect-[16/9] overflow-hidden bg-[#010d23]">
+                        <?php if (!empty($rp['cover_image'])): ?>
+                            <img src="<?= e($rp['cover_image']) ?>" alt="" class="work-card-img size-full object-cover" loading="lazy" decoding="async">
+                        <?php else: ?>
+                            <div class="journal-art"><img loading="lazy" src="<?= asset('plates/' . $artFor($rp) . '.webp') ?>" alt=""></div>
+                        <?php endif; ?>
+                    </div>
+                    <div class="flex flex-1 flex-col gap-3 p-6">
+                        <div class="flex items-center gap-2.5">
+                            <?php if (!empty($rp['category_name'])): ?>
+                                <span class="rounded-full bg-[#e6f0ff] px-3 py-1 text-[12px] font-semibold text-[#004fdb]"><?= e($rp['category_name']) ?></span>
+                            <?php endif; ?>
+                            <?php if (!empty($rp['reading_time'])): ?>
+                                <span class="text-[12.5px] text-[#4c607a] tabular-nums"><?= (int) $rp['reading_time'] ?> min</span>
                             <?php endif; ?>
                         </div>
-                        <h3 class="font-medium text-[18px] tracking-tight leading-tight group-hover:text-[#F26522] transition-colors" style="color: var(--ink);">
-                            <?= e($rp['title']) ?>
-                        </h3>
-                    </a>
-                <?php endforeach; ?>
-            </div>
+                        <h3 class="text-[19px] font-bold leading-snug tracking-[-0.015em] text-[#010d23] transition-colors group-hover:text-[#004fdb]"><?= e($rp['title']) ?></h3>
+                    </div>
+                </a>
+            <?php endforeach; ?>
         </div>
-    </section>
+    </div>
+</section>
 <?php endif; ?>
-
-<style>
-    .prose-blog { color: var(--ink); font-size: 17px; line-height: 1.75; }
-    .prose-blog h1, .prose-blog h2, .prose-blog h3 { color: var(--ink); margin: 2.5em 0 0.75em; font-weight: 600; letter-spacing: -0.02em; }
-    .prose-blog h1 { font-size: 2rem; }
-    .prose-blog h2 { font-size: 1.6rem; }
-    .prose-blog h3 { font-size: 1.3rem; }
-    .prose-blog p { margin: 0 0 1.25em; }
-    .prose-blog a { color: #F26522; text-decoration: underline; text-underline-offset: 3px; }
-    .prose-blog ul, .prose-blog ol { margin: 0 0 1.5em 1.5em; }
-    .prose-blog li { margin-bottom: 0.5em; }
-    .prose-blog blockquote {
-        margin: 1.5em 0; padding: 1em 1.5em;
-        border-left: 4px solid #F26522;
-        background: #FFF7F0;
-        border-radius: 0 12px 12px 0;
-        font-style: italic;
-    }
-    .prose-blog code {
-        background: #F5F5F5;
-        padding: 0.15em 0.4em;
-        border-radius: 4px;
-        font-size: 0.9em;
-        font-family: 'Geist Mono', monospace;
-    }
-    .prose-blog pre {
-        background: #111;
-        color: #fff;
-        padding: 1.25em;
-        border-radius: 12px;
-        overflow-x: auto;
-        margin: 1.5em 0;
-        font-size: 14px;
-    }
-    .prose-blog pre code { background: transparent; color: inherit; padding: 0; }
-    .prose-blog img { border-radius: 12px; margin: 1.5em 0; max-width: 100%; height: auto; }
-    .prose-blog hr { border: 0; border-top: 1px solid rgba(17,17,17,0.10); margin: 2em 0; }
-</style>

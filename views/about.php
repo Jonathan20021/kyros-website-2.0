@@ -1,278 +1,167 @@
 <?php require_once base_path('views/partials/icons.php'); ?>
 
-<!-- ════════════════════════════════════════════════════════════
-     HERO STRIP
-     ════════════════════════════════════════════════════════════ -->
-<section class="relative pt-32 sm:pt-36 pb-16 overflow-hidden bg-[#EFEFEF]">
-    <div class="hero-canvas" aria-hidden="true">
-        <div class="hero-canvas__chroma"></div>
-        <div class="hero-canvas__fluted"></div>
-        <div class="hero-canvas__grain"></div>
-    </div>
+<!-- ABOUT MIDNIGHT HERO -->
+<section data-nav-theme="dark" class="tw-page-hero">
+    <?php partial('page-hero-bg'); ?>
 
-    <div class="relative z-20 max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-        <div class="flex items-center justify-between gap-4 mb-8 flex-wrap">
-            <div class="section-badge">
-                <span class="section-badge__num">A</span>
-                <span class="section-badge__label">Nosotros</span>
-            </div>
-            <div class="text-[12px] font-mono flex items-center gap-3" style="color: var(--ink-muted);">
-                <span>Fundada 2016</span>
-                <span class="w-1 h-1 rounded-full" style="background: var(--ink-muted);"></span>
-                <span>Santo Domingo · RD</span>
-            </div>
-        </div>
-
-        <div class="grid lg:grid-cols-12 gap-10 items-end">
-            <div class="lg:col-span-9">
-                <h1 class="font-medium leading-[1.05] tracking-[-0.03em] text-balance"
-                    style="color: var(--ink); font-size: clamp(2rem, 6vw, 4.2rem);">
-                    Tecnología que<br>transforma empresas.
-                </h1>
-            </div>
-            <div class="lg:col-span-3">
-                <p class="text-[15px] sm:text-[16px] leading-[1.6]" style="color: var(--ink-soft);">
-                    Equipo de ingenieros, diseñadores y especialistas de seguridad construyendo el futuro digital de Latinoamérica desde República Dominicana.
-                </p>
-            </div>
-        </div>
+    <div class="relative z-10 mx-auto max-w-[1240px] px-4 md:px-6 text-center">
+        <span class="intro tw-badge-dark" style="--intro-delay:80ms;">
+            <svg class="size-3.5 text-[#5b9bff]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.6 6.8L21.5 11l-6.9 2.2L12 20l-2.6-6.8L2.5 11l6.9-2.2L12 2z"/></svg>
+            <span>Fundada en 2016 · Santo Domingo, RD</span>
+        </span>
+        <h1 class="intro mx-auto mt-5 max-w-[880px] text-balance text-white" style="--intro-delay:160ms;">
+            <span class="block text-[clamp(34px,5vw,64px)] font-semibold leading-[1.08] tracking-[-0.03em]">
+                El equipo detrás de
+            </span>
+            <span class="text-display-accent mt-1 block text-[clamp(40px,5.6vw,72px)] leading-[1.05] text-[#8cb8ff]">
+                KYROS Solutions
+            </span>
+        </h1>
+        <p class="intro mx-auto mt-5 max-w-[660px] text-[16px] leading-[1.6] text-[#d3d5dd] sm:text-[17.5px]" style="--intro-delay:240ms;">
+            Somos arquitectos de software, especialistas en ciberseguridad e ingenieros de infraestructura construyendo sistemas críticos que operan sin descanso.
+        </p>
     </div>
 </section>
 
-<!-- ════════════════════════════════════════════════════════════
-     MISSION & VISION
-     ════════════════════════════════════════════════════════════ -->
-<section class="bg-white py-16 sm:py-20 lg:py-24">
-    <div class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-        <div class="grid lg:grid-cols-12 gap-5">
-            <!-- Mission -->
-            <div class="lg:col-span-7 rounded-2xl p-8 md:p-10" style="background: linear-gradient(135deg, #FFF4ED 0%, #FFFFFF 60%); border: 1px solid #FED7B5;">
-                <div class="flex items-center gap-3 mb-7">
-                    <span class="w-11 h-11 rounded-xl flex items-center justify-center" style="background: #F26522; color: #fff;">
-                        <?= icon('target', 'w-5 h-5') ?>
-                    </span>
-                    <span class="pill" style="background: rgba(255,255,255,0.7); border-color: rgba(242,101,34,0.20);">Misión</span>
-                </div>
-                <h2 class="font-medium text-[clamp(1.5rem,2.8vw,2.5rem)] tracking-tight leading-[1.05] mb-5 text-balance" style="color: var(--ink);">
-                    Hacer accesible <em class="text-italic-serif" style="color: #F26522;">nivel Silicon Valley</em> en LATAM.
+<!-- MISSION, VISION & ENGINEERING PRINCIPLES -->
+<section data-nav-theme="light" class="ky-surface-light">
+    <div class="ky-wrap">
+        <div class="ky-closing-grid">
+            <div data-reveal class="ky-caribe-panel">
+                <h2>
+                    Hacer accesible la ingeniería de <em>clase mundial en toda LATAM.</em>
                 </h2>
-                <p class="text-[15px] leading-[1.65] max-w-xl" style="color: var(--ink-soft);">
-                    Empoderar a empresas latinoamericanas con tecnología de vanguardia, transformando desafíos en oportunidades de crecimiento sostenible.
+                <p>
+                    Diseñamos software, protegemos los datos y mantenemos las redes que permiten a hospitales, centros de atención y empresas financieras operar todos los días bajo una sola responsabilidad técnica.
                 </p>
+                <div class="mt-7">
+                    <?= tw_btn('Iniciar conversación', url('/hablemos#form'), 'blue', 'arrow') ?>
+                </div>
             </div>
 
-            <!-- Vision -->
-            <div class="lg:col-span-5 rounded-2xl p-8 md:p-10 bg-white border border-[rgba(17,17,17,0.08)]">
-                <div class="flex items-center gap-3 mb-7">
-                    <span class="w-11 h-11 rounded-xl flex items-center justify-center" style="background: #EEF2FF; color: #4F46E5;">
-                        <?= icon('trending', 'w-5 h-5') ?>
-                    </span>
-                    <span class="pill">Visión</span>
+            <div data-reveal class="flex flex-col justify-between">
+                <div>
+                    <h2 class="text-[clamp(24px,2.7vw,34px)] font-semibold leading-[1.18] tracking-[-0.03em] text-[#010d23]">
+                        Ser la primera llamada <span class="text-display-accent text-[#074ed5]">cuando la operación no puede fallar.</span>
+                    </h2>
+                    <p class="mt-4 text-[15.5px] leading-[1.65] text-[#455973]">
+                        Consolidarnos como el socio de ingeniería y continuidad operativa más confiable de República Dominicana y el Caribe.
+                    </p>
                 </div>
-                <h2 class="font-medium text-[clamp(1.3rem,2.2vw,1.9rem)] tracking-tight leading-tight mb-5 text-balance" style="color: var(--ink);">
-                    Ser la <em class="text-italic-serif" style="color: #4F46E5;">primera llamada</em> de toda empresa con tecnología que importa.
-                </h2>
-                <p class="text-[14px] leading-[1.65]" style="color: var(--ink-muted);">
-                    El socio tecnológico de referencia en Latinoamérica.
-                </p>
-            </div>
-        </div>
-    </div>
-</section>
 
-<!-- ════════════════════════════════════════════════════════════
-     VALUES
-     ════════════════════════════════════════════════════════════ -->
-<section class="bg-[#F5F5F5] py-16 sm:py-20 lg:py-24 border-y border-[rgba(17,17,17,0.06)]">
-    <div class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-        <div class="grid lg:grid-cols-12 gap-10 mb-12 items-end">
-            <div class="lg:col-span-7">
-                <div class="section-badge mb-6">
-                    <span class="section-badge__num">1</span>
-                    <span class="section-badge__label">Valores</span>
-                </div>
-                <h2 class="font-medium leading-[1.05] tracking-[-0.03em] text-balance"
-                    style="color: var(--ink); font-size: clamp(1.75rem, 4vw, 3rem);">
-                    Los principios que <em class="text-italic-serif">nos guían</em>.
-                </h2>
-            </div>
-            <div class="lg:col-span-4 lg:col-start-9">
-                <p class="text-[15px] leading-relaxed" style="color: var(--ink-soft);">
-                    Cuatro principios operativos que vivimos en cada decisión, cada commit y cada cliente.
-                </p>
+                <dl class="mt-8 border-t border-[#c6d6ec]">
+                    <?php foreach ([
+                        ['2016', 'Fundación y sede principal en Santo Domingo, RD'],
+                        ['6 áreas', 'Software, ciberseguridad, redes, soporte 24/7, salud y marca'],
+                        ['48 horas', 'Entrega de propuestas formales con alcance y plazo cerrado'],
+                    ] as [$stat, $desc]): ?>
+                        <div class="flex items-baseline justify-between gap-4 border-b border-[#c6d6ec] py-3.5">
+                            <dt class="text-[14.5px] text-[#455973]"><?= e($desc) ?></dt>
+                            <dd class="shrink-0 text-[16px] font-bold tracking-[-0.02em] text-[#004fdb]" style="font-variant-numeric: tabular-nums;"><?= e($stat) ?></dd>
+                        </div>
+                    <?php endforeach; ?>
+                </dl>
             </div>
         </div>
 
-        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5" data-fluid-stagger>
-            <?php
-            $values = [
-                ['target',    '#F26522', '#FFF4ED', '#FED7B5', 'Excelencia',   'Comprometidos con calidad superior en cada proyecto, sin atajos. Lo que sale lleva nuestro nombre.'],
-                ['lightbulb', '#4F46E5', '#EEF2FF', '#C7D2FE', 'Innovación',   'Adoptamos las últimas tecnologías cuando aportan valor real. Nunca por moda.'],
-                ['shield',    '#7C3AED', '#F5F3FF', '#DDD6FE', 'Seguridad',    'Protección y privacidad como prioridad fundamental desde el primer commit.'],
-                ['users',     '#0891B2', '#ECFEFF', '#A5F3FC', 'Colaboración', 'Trabajamos junto a nuestros clientes como verdaderos socios, no como proveedores.'],
-            ];
-            foreach ($values as $i => [$ic, $fg, $bg, $bd, $title, $desc]):
-            ?>
-                <div class="rounded-2xl p-6 bg-white border border-[rgba(17,17,17,0.06)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.06)] transition-all">
-                    <div class="flex items-start justify-between mb-5">
-                        <span class="w-11 h-11 rounded-xl flex items-center justify-center" style="background: <?= $bg ?>; color: <?= $fg ?>; border: 1px solid <?= $bd ?>;">
-                            <?= icon($ic, 'w-5 h-5') ?>
+        <!-- 4 CORE PRINCIPLES -->
+        <div class="mt-24">
+            <div class="ky-section-split">
+                <h2 class="ky-title" data-reveal>
+                    Cuatro principios que guían <em>cada despliegue.</em>
+                </h2>
+                <p class="ky-lead">
+                    Estándares auditables desde la primera sesión de arquitectura hasta la operación diaria en producción.
+                </p>
+            </div>
+
+            <div class="about-principles">
+                <?php
+                $values = [
+                    ['code',   'Excelencia técnica',         'Sin atajos ni deuda oculta. Todo sistema que sale a producción lleva estándares auditables y nuestro respaldo directo.'],
+                    ['cpu',    'Innovación útil',            'Adoptamos arquitecturas cloud e IA donde aportan retorno real y velocidad operativa, nunca por moda pasajera.'],
+                    ['shield', 'Seguridad desde el diseño',  'Cifrado, control de accesos y mentalidad defensiva integrados desde el primer commit hasta el cuarto de servidores.'],
+                    ['users',  'Alianza a largo plazo',      'Operamos como parte de tu equipo ejecutivo y técnico, acompañando el crecimiento de tu empresa año tras año.'],
+                ];
+                foreach ($values as [$glyph, $title, $desc]):
+                ?>
+                    <article data-reveal class="about-principle">
+                        <span class="svc-cap-icon" aria-hidden="true">
+                            <?= icon($glyph, 'size-5') ?>
                         </span>
-                        <span class="text-[12px] font-mono" style="color: var(--ink-muted);">0<?= $i+1 ?></span>
-                    </div>
-                    <h3 class="font-medium text-[17px] tracking-tight mb-2" style="color: var(--ink);"><?= e($title) ?></h3>
-                    <p class="text-[13.5px] leading-relaxed" style="color: var(--ink-muted);"><?= e($desc) ?></p>
-                </div>
-            <?php endforeach; ?>
+                        <h3 class="mt-4 text-[20px] font-bold tracking-[-0.02em] text-[#010d23]"><?= e($title) ?></h3>
+                        <p class="mt-2.5 text-[15px] leading-[1.62] text-[#455973]"><?= e($desc) ?></p>
+                    </article>
+                <?php endforeach; ?>
+            </div>
         </div>
     </div>
 </section>
 
-<!-- ════════════════════════════════════════════════════════════
-     TEAM
-     ════════════════════════════════════════════════════════════ -->
-<section class="bg-white py-16 sm:py-20 lg:py-24">
-    <div class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-        <div class="grid lg:grid-cols-12 gap-10 mb-12 items-end">
-            <div class="lg:col-span-7">
-                <div class="section-badge mb-6">
-                    <span class="section-badge__num">2</span>
-                    <span class="section-badge__label">Equipo</span>
-                </div>
-                <h2 class="font-medium leading-[1.05] tracking-[-0.03em] text-balance"
-                    style="color: var(--ink); font-size: clamp(1.75rem, 4vw, 3rem);">
-                    Las personas <em class="text-italic-serif">detrás</em> de KYROS.
-                </h2>
-            </div>
-            <div class="lg:col-span-4 lg:col-start-9">
-                <p class="text-[15px] leading-relaxed" style="color: var(--ink-soft);">
-                    Especialistas con +10 años de experiencia promedio, organizados para entregar valor desde la semana uno.
-                </p>
-            </div>
+<!-- LEADERSHIP & TEAM -->
+<section data-nav-theme="light" class="ky-surface-tint">
+    <div class="ky-wrap">
+        <div class="ky-section-split">
+            <h2 class="ky-title" data-reveal>
+                Las personas detrás de <em>KYROS Solutions.</em>
+            </h2>
+            <p class="ky-lead">
+                Ingenieros y especialistas senior organizados para entregar resultados verificables desde la primera semana.
+            </p>
         </div>
 
-        <!-- Founder spotlight -->
-        <div class="rounded-2xl p-8 sm:p-10 mb-5 relative overflow-hidden" style="background: linear-gradient(135deg, #EFEFEF 0%, #FFFFFF 100%); border: 1px solid rgba(17,17,17,0.08);">
-            <div class="absolute -top-20 -right-20 w-96 h-96 rounded-full" style="background: radial-gradient(circle, rgba(242,101,34,0.10), transparent 65%); filter: blur(60px);"></div>
-            <div class="relative grid md:grid-cols-12 gap-8 items-center">
-                <div class="md:col-span-4">
-                    <div class="aspect-square max-w-[260px] rounded-2xl mx-auto md:mx-0 flex items-center justify-center text-[80px] font-medium tracking-tight text-white" style="background: linear-gradient(135deg, #F26522 0%, #C44A0F 100%); letter-spacing: -0.04em;">
+        <!-- Founder Spotlight -->
+        <article data-reveal class="rounded-[24px] bg-[#03112b] p-7 text-white shadow-[0_22px_48px_-24px_rgba(7,29,82,0.45)] sm:p-10" style="background-image: radial-gradient(ellipse 65% 80% at 100% 100%, rgba(16, 78, 196, 0.36), transparent 70%);">
+            <div class="grid items-center gap-8 md:grid-cols-12">
+                <div class="md:col-span-3">
+                    <div class="grid aspect-square max-w-[180px] place-items-center rounded-[20px] border border-[#6da7ff]/30 bg-[#07204d] text-[48px] font-bold tracking-[-0.03em] text-[#b4d2ff]">
                         JS
                     </div>
                 </div>
-                <div class="md:col-span-8">
-                    <p class="text-[11px] font-mono tracking-[0.22em] uppercase font-medium mb-3" style="color: #F26522;">Fundador &amp; CEO</p>
-                    <h3 class="font-medium text-[clamp(1.5rem,3vw,2.25rem)] tracking-tight mb-2" style="color: var(--ink);">
-                        Jonathan <em class="text-italic-serif" style="color: var(--ink-soft);">Sandoval</em> Ferreira
+                <div class="md:col-span-9">
+                    <h3 class="text-[clamp(26px,3.2vw,38px)] font-bold leading-tight tracking-[-0.025em] text-white">
+                        Jonathan Sandoval Ferreira
                     </h3>
-                    <p class="text-[13px] font-mono mb-4" style="color: var(--ink-muted);">Software Architect · 8+ años</p>
-                    <p class="text-[15px] leading-relaxed max-w-2xl" style="color: var(--ink-soft);">
-                        Profesional en desarrollo de software, ciberseguridad e inteligencia artificial con más de 8 años de experiencia en el mercado latinoamericano e internacional. Lidera la visión técnica y estratégica de KYROS Solutions.
+                    <p class="mt-1.5 text-[14.5px] font-semibold text-[#8cb8ff]">
+                        Fundador &amp; CEO · Software Architect · 8+ años
                     </p>
-                    <div class="hairline my-5"></div>
-                    <div class="flex flex-wrap gap-2">
-                        <?php foreach (['Software architecture','Cybersecurity','AI/ML','Engineering leadership'] as $t): ?>
-                            <span class="pill"><?= e($t) ?></span>
+                    <p class="mt-4 max-w-2xl text-[15.5px] leading-[1.65] text-[#c7daf9]">
+                        Especialista en arquitectura de software, ciberseguridad e inteligencia artificial aplicada con trayectoria liderando sistemas críticos en el mercado latinoamericano e internacional. Dirige la estrategia técnica y los estándares de calidad en KYROS Solutions.
+                    </p>
+                    <div class="mt-6 flex flex-wrap gap-2">
+                        <?php foreach (['Arquitectura de Software', 'Ciberseguridad', 'IA Aplicada', 'Liderazgo de Ingeniería'] as $t): ?>
+                            <span class="rounded-full border border-[#8fbaff]/30 bg-[#0b285e]/70 px-3.5 py-1 text-[12.5px] font-semibold text-[#dceaff]"><?= e($t) ?></span>
                         <?php endforeach; ?>
                     </div>
                 </div>
             </div>
-        </div>
+        </article>
 
-        <!-- Team grid -->
-        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5" data-fluid-stagger>
+        <!-- Engineering Leads -->
+        <div class="about-leader-grid">
             <?php
             $team = [
-                ['AR', 'Ana Rodríguez',  'CTO',              '12+ años', 'Lidera arquitectura técnica y estándares de ingeniería.', '#F26522'],
-                ['MT', 'Miguel Torres',  'Head of Security', '10+ años', 'Pentesting, SOC y respuesta ante incidentes.',           '#4F46E5'],
-                ['LS', 'Laura Sánchez',  'Lead Developer',   '8+ años',  'Frontend, fullstack y diseño de sistemas escalables.',   '#7C3AED'],
+                ['AR', 'Ana Rodríguez',  'CTO',              '12+ años', 'Lidera estándares de arquitectura, revisión de código y escalabilidad cloud.'],
+                ['MT', 'Miguel Torres',  'Head of Security', '10+ años', 'Dirige auditorías ofensivas, hardening, cumplimiento y respuesta ante incidentes.'],
+                ['LS', 'Laura Sánchez',  'Lead Developer',   '8+ años',  'Especialista full-stack en interfaces de alto rendimiento y sistemas empresariales.'],
             ];
-            foreach ($team as [$initials, $name, $role, $exp, $bio, $col]):
+            foreach ($team as [$initials, $name, $role, $exp, $bio]):
             ?>
-                <div class="rounded-2xl p-6 bg-white border border-[rgba(17,17,17,0.06)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.06)] transition-all">
-                    <div class="flex items-center gap-4 mb-5">
-                        <div class="w-14 h-14 rounded-full flex items-center justify-center text-white font-medium text-[16px] tracking-tight" style="background: <?= $col ?>;">
+                <article data-reveal class="about-leader-card">
+                    <div class="flex items-center gap-3.5">
+                        <div class="grid size-12 shrink-0 place-items-center rounded-xl bg-[#031538] text-[16px] font-bold text-[#b8d4ff]">
                             <?= e($initials) ?>
                         </div>
                         <div>
-                            <h3 class="font-medium text-[16px] tracking-tight" style="color: var(--ink);"><?= e($name) ?></h3>
-                            <p class="text-[12px]" style="color: var(--ink-muted);"><?= e($role) ?> · <?= e($exp) ?></p>
+                            <h3 class="text-[19px] font-bold tracking-[-0.02em] text-[#010d23]"><?= e($name) ?></h3>
+                            <p class="text-[13.5px] font-semibold text-[#004fdb]" style="font-variant-numeric: tabular-nums;"><?= e($role) ?> · <?= e($exp) ?></p>
                         </div>
                     </div>
-                    <p class="text-[13.5px] leading-relaxed" style="color: var(--ink-muted);"><?= e($bio) ?></p>
-                </div>
+                    <p class="mt-4 text-[14.5px] leading-[1.62] text-[#455973]"><?= e($bio) ?></p>
+                </article>
             <?php endforeach; ?>
         </div>
     </div>
 </section>
 
-<!-- ════════════════════════════════════════════════════════════
-     STATS
-     ════════════════════════════════════════════════════════════ -->
-<section class="bg-[#F5F5F5] py-14 sm:py-16 border-y border-[rgba(17,17,17,0.06)]">
-    <div class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-px bg-[rgba(17,17,17,0.08)] rounded-2xl overflow-hidden">
-            <?php
-            $stats = [
-                ['10', '+', 'Años',      'De operación'],
-                ['80', '+', 'Clientes',  'Satisfechos'],
-                ['120','+', 'Proyectos', 'Completados'],
-                ['99', '%', 'Tasa',      'De éxito'],
-            ];
-            foreach ($stats as [$v, $suffix, $kpi, $desc]):
-            ?>
-                <div class="bg-white p-6 md:p-8">
-                    <div class="big-num text-[clamp(2.5rem,5vw,4rem)] mb-2 leading-none" style="color: var(--ink);">
-                        <span data-counter="<?= e($v) ?>" data-suffix="<?= e($suffix) ?>">0<?= e($suffix) ?></span>
-                    </div>
-                    <div class="text-[12px] font-mono uppercase tracking-[0.18em] mb-1" style="color: var(--ink-muted);"><?= e($kpi) ?></div>
-                    <div class="text-[13.5px]" style="color: var(--ink-soft);"><?= e($desc) ?></div>
-                </div>
-            <?php endforeach; ?>
-        </div>
-    </div>
-</section>
-
-<!-- ════════════════════════════════════════════════════════════
-     CTA
-     ════════════════════════════════════════════════════════════ -->
-<section class="bg-white pt-16 sm:pt-20 pb-16 sm:pb-24">
-    <div class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-        <div class="relative rounded-3xl overflow-hidden p-10 sm:p-14 lg:p-20 bg-[#EFEFEF]">
-            <div class="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
-                <div class="hero-canvas__chroma"></div>
-                <div class="hero-canvas__grain"></div>
-            </div>
-
-            <div class="relative z-10 max-w-2xl">
-                <div class="section-badge mb-6">
-                    <span class="section-badge__num">3</span>
-                    <span class="section-badge__label">Discovery gratuito</span>
-                </div>
-                <h2 class="font-medium leading-[1.05] tracking-[-0.03em] text-balance mb-6"
-                    style="color: var(--ink); font-size: clamp(1.75rem, 5vw, 3.75rem);">
-                    ¿Hablamos<em class="text-italic-serif">?</em>
-                </h2>
-                <p class="text-[15px] sm:text-[17px] leading-[1.6] max-w-xl mb-8" style="color: var(--ink-soft);">
-                    Cuéntanos qué necesitas. Respondemos en menos de 24 horas con una propuesta concreta.
-                </p>
-                <div class="flex flex-col sm:flex-row gap-4 sm:gap-5 items-start sm:items-center">
-                    <a href="<?= url('/contact') ?>" class="btn-orange group">
-                        <span class="text-roll">
-                            <span class="text-roll__inner">
-                                <span>Iniciar conversación</span>
-                                <span>Iniciar conversación</span>
-                            </span>
-                        </span>
-                        <span class="arrow-circle arrow-circle--lg arrow-circle__orange">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5l5 5-5 5"/></svg>
-                        </span>
-                    </a>
-                    <a href="<?= url('/services') ?>" class="inline-flex items-center gap-2 text-[14px] font-medium hover:text-[#F26522] transition-colors" style="color: var(--ink);">
-                        Ver servicios →
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
+<?php partial('regional-impact'); ?>

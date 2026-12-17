@@ -21,34 +21,30 @@ $err = function (string $f) use ($errors): string {
 <!-- ════════════════════════════════════════════════════════════
      SUCCESS — replaces the form entirely
      ════════════════════════════════════════════════════════════ -->
-<section id="gracias" class="relative min-h-[80vh] flex items-center overflow-hidden bg-[#EFEFEF] pt-32 pb-20">
-    <div class="hero-canvas" aria-hidden="true">
-        <div class="hero-canvas__chroma"></div>
-        <div class="hero-canvas__fluted"></div>
-        <div class="hero-canvas__grain"></div>
-    </div>
-    <div class="relative z-20 max-w-[760px] mx-auto px-5 sm:px-8 text-center">
+<section id="gracias" data-nav-theme="dark" class="project-confirmation tw-page-hero min-h-[78vh] flex items-center">
+    <?php partial('page-hero-bg'); ?>
+    <div class="relative z-10 max-w-[760px] mx-auto px-5 sm:px-8 text-center">
         <span class="brief-check" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M20 6L9 17l-5-5" class="brief-check__path"/>
             </svg>
         </span>
-        <h1 class="font-medium leading-[1.06] tracking-[-0.03em] text-balance mt-8"
-            style="color: var(--ink); font-size: clamp(1.9rem, 5.5vw, 3.6rem);">
-            Gracias<?= $sentName ? ', ' . e(explode(' ', (string) $sentName)[0]) : '' ?>.<br>Ya tenemos tu proyecto.
+        <h1 class="text-balance mt-8 text-[clamp(32px,4.8vw,58px)] font-semibold leading-[1.08] tracking-[-0.03em] text-white">
+            Gracias<?= $sentName ? ', ' . e(explode(' ', (string) $sentName)[0]) : '' ?>.<br>
+            <span class="text-display-accent text-[#8cb8ff]">Ya tenemos tu proyecto.</span>
         </h1>
-        <p class="mt-5 text-[15px] sm:text-[17px] leading-[1.65] max-w-[520px] mx-auto" style="color: var(--ink-soft);">
-            Un miembro del equipo revisa tu solicitud y te responde en <strong style="color: var(--ink);">menos de 24 horas hábiles</strong> con próximos pasos concretos.
+        <p class="mt-5 text-[16px] leading-[1.65] max-w-[520px] mx-auto text-[#d3d5dd]">
+            Un miembro senior del equipo revisa tu solicitud y te responde en <strong class="text-white">menos de 24 horas hábiles</strong> con próximos pasos concretos.
         </p>
 
         <?php if ($ref): ?>
-            <div class="brief-ref mt-8">
-                <span class="brief-ref__label">Tu referencia</span>
-                <span class="brief-ref__code"><?= e($ref) ?></span>
+            <div class="mt-8 inline-flex items-center gap-3 rounded-2xl border border-white/15 bg-white/[0.06] px-5 py-3">
+                <span class="text-[12.5px] uppercase tracking-[0.12em] text-white/60">Tu referencia</span>
+                <span class="font-mono text-[15px] font-bold text-[#8cb8ff]"><?= e($ref) ?></span>
             </div>
         <?php endif; ?>
 
-        <p class="mt-5 text-[13px]" style="color: var(--ink-muted);">
+        <p class="mt-5 text-[13.5px] text-white/60">
             <?php if ($clientMail === '1'): ?>
                 Te enviamos una copia por correo. Si no la ves, revisa la carpeta de spam.
             <?php else: ?>
@@ -56,78 +52,46 @@ $err = function (string $f) use ($errors): string {
             <?php endif; ?>
         </p>
 
-        <div class="mt-10 flex flex-wrap gap-3 justify-center">
-            <a href="<?= url('/proyectos') ?>" class="btn-dark group">
-                <span class="text-roll"><span class="text-roll__inner"><span>Ver nuestro trabajo</span><span>Ver nuestro trabajo</span></span></span>
-                <span class="arrow-circle">
-                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5l5 5-5 5"/></svg>
-                </span>
-            </a>
-            <a href="<?= url('/') ?>" class="inline-flex items-center px-5 py-3 text-[14px] font-medium rounded-full border border-[rgba(17,17,17,0.14)] hover:bg-[rgba(17,17,17,0.04)] transition-colors" style="color: var(--ink);">
-                Volver al inicio
-            </a>
+        <div class="mt-10 flex flex-wrap gap-4 justify-center">
+            <?= tw_btn('Ver Nuestro Trabajo', url('/proyectos'), 'blue', 'arrow') ?>
+            <?= tw_btn('Volver Al Inicio', url('/'), 'white', 'arrow') ?>
         </div>
     </div>
 </section>
 
 <?php else: ?>
-<!-- ════════════════════════════════════════════════════════════
-     HERO
-     ════════════════════════════════════════════════════════════ -->
-<section class="relative pt-32 sm:pt-36 pb-12 overflow-hidden bg-[#EFEFEF]">
-    <div class="hero-canvas" aria-hidden="true">
-        <div class="hero-canvas__chroma"></div>
-        <div class="hero-canvas__fluted"></div>
-        <div class="hero-canvas__grain"></div>
-    </div>
-    <div class="relative z-20 max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-        <div class="section-badge mb-6">
-            <span class="section-badge__num">→</span>
-            <span class="section-badge__label">Hablemos del proyecto</span>
-        </div>
-        <div class="grid lg:grid-cols-12 gap-8 items-end">
-            <div class="lg:col-span-8">
-                <h1 class="font-medium leading-[1.05] tracking-[-0.03em] text-balance"
-                    style="color: var(--ink); font-size: clamp(2rem, 6vw, 4.2rem);">
-                    Cuéntanos qué<br>vamos a construir.
-                </h1>
-            </div>
-            <div class="lg:col-span-4">
-                <p class="text-[15px] sm:text-[16px] leading-[1.65]" style="color: var(--ink-soft);">
-                    Toma unos 2 minutos. Mientras más contexto nos des, más concreta será nuestra respuesta.
-                </p>
-                <p class="mt-3 text-[13px] flex items-center gap-2" style="color: var(--ink-muted);">
-                    <span class="stat-panel__dot" style="margin-top:0;"></span>
-                    Respondemos en menos de 24 horas hábiles
-                </p>
-            </div>
-        </div>
+<section data-nav-theme="dark" class="tw-page-hero">
+    <?php partial('page-hero-bg'); ?>
+    <div class="relative z-10 mx-auto max-w-[1240px] px-4 md:px-6 text-center">
+        <span class="tw-badge-dark">Propuesta en 48 horas</span>
+        <h1 class="mx-auto mt-5 max-w-[860px] text-balance text-white">
+            <span class="block text-[clamp(34px,5vw,62px)] font-semibold leading-[1.08] tracking-[-0.03em]">
+                Cuéntanos qué vamos
+            </span>
+            <span class="text-display-accent mt-1 block text-[clamp(40px,5.6vw,70px)] leading-[1.05] text-[#8cb8ff]">
+                a construir juntos
+            </span>
+        </h1>
+        <p class="mx-auto mt-4 max-w-[600px] text-[16px] leading-[1.6] text-[#d3d5dd]">
+            Elige los servicios que necesitas y cuéntanos cómo trabajas. Completar el formulario toma unos dos minutos.
+        </p>
     </div>
 </section>
 
 <!-- ════════════════════════════════════════════════════════════
      FORM
      ════════════════════════════════════════════════════════════ -->
-<section id="form" class="bg-white pt-10 pb-20 sm:pb-28">
+<section id="form" data-nav-theme="light" class="project-brief">
     <div class="brief-shell">
 
         <!-- ── Sticky rail (desktop) ── -->
         <aside class="brief-rail" aria-hidden="true">
             <div class="brief-rail__inner">
-                <ol class="brief-rail__list" data-brief-rail></ol>
+                <ol class="brief-rail__list" data-brief-rail aria-label="Pasos de la solicitud"></ol>
                 <div class="brief-rail__trust">
-                    <p class="brief-rail__trust-item">
-                        <span class="stat-panel__dot" style="margin-top:0;"></span>
-                        Respuesta en &lt; 24 h hábiles
-                    </p>
-                    <p class="brief-rail__trust-item">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                        Tus datos no se comparten
-                    </p>
-                    <p class="brief-rail__trust-item">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-                        Toma ~2 minutos
-                    </p>
+                    <p class="brief-rail__trust-item"><?= icon('clock', 'size-4') ?> Unos 2 minutos</p>
+                    <p class="brief-rail__trust-item"><?= icon('mail', 'size-4') ?> Respuesta en 24 h hábiles</p>
+                    <p class="brief-rail__trust-item"><?= icon('shield', 'size-4') ?> Tus datos son privados</p>
                 </div>
             </div>
         </aside>
@@ -161,11 +125,10 @@ $err = function (string $f) use ($errors): string {
             <!-- Progress: only meaningful once JS turns this into a wizard -->
             <div class="brief-progress" data-brief-progress hidden>
                 <div class="brief-progress__head">
-                    <span class="brief-progress__count" data-brief-count>Paso 1 de 4</span>
+                    <span class="brief-progress__count" data-brief-count aria-live="polite" aria-atomic="true">Paso 1 de 4</span>
                     <span class="brief-progress__pct" data-brief-pct>25%</span>
                 </div>
                 <div class="brief-progress__bar"><span class="brief-progress__fill" data-brief-fill></span></div>
-                <div class="brief-progress__steps" data-brief-dots></div>
             </div>
 
             <!-- ── STEP 1 ── -->
@@ -178,13 +141,20 @@ $err = function (string $f) use ($errors): string {
                     </span>
                 </legend>
 
+                <?php if ($e = $err('services')): ?><p class="brief-err"><?= e($e) ?></p><?php endif; ?>
                 <div class="brief-cards" role="group" aria-label="Servicios">
-                    <?php foreach ($services as $key => [$label, $desc]):
+                    <?php
+                    $symbols = [
+                        'software' => 'code', 'landing' => 'globe', 'seguridad' => 'shield',
+                        'redes' => 'network', 'soporte' => 'headset', 'social' => 'megaphone', 'otro' => 'message',
+                    ];
+                    foreach ($services as $key => [$label, $desc]):
                         $checked = in_array($key, $oldServices, true);
                     ?>
-                        <label class="brief-card">
+                        <label class="brief-card" data-service="<?= e($key) ?>">
                             <input type="checkbox" name="services[]" value="<?= e($key) ?>" <?= $checked ? 'checked' : '' ?> data-brief-required-group="services">
                             <span class="brief-card__box">
+                                <span class="brief-symbol" aria-hidden="true"><?= icon($symbols[$key] ?? 'message', 'size-6') ?></span>
                                 <span class="brief-card__tick" aria-hidden="true">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
                                 </span>
@@ -194,7 +164,6 @@ $err = function (string $f) use ($errors): string {
                         </label>
                     <?php endforeach; ?>
                 </div>
-                <?php if ($e = $err('services')): ?><p class="brief-err"><?= e($e) ?></p><?php endif; ?>
             </fieldset>
 
             <!-- ── STEP 2 ── -->
@@ -203,7 +172,7 @@ $err = function (string $f) use ($errors): string {
                     <span class="brief-step__num">2</span>
                     <span>
                         <span class="brief-step__title">Cuéntanos del proyecto</span>
-                        <span class="brief-step__hint">Sin tecnicismos: en tus palabras.</span>
+                        <span class="brief-step__hint">Describe qué quieres hacer y quién va a utilizarlo.</span>
                     </span>
                 </legend>
 
@@ -261,7 +230,7 @@ $err = function (string $f) use ($errors): string {
                     <span class="brief-step__num">3</span>
                     <span>
                         <span class="brief-step__title">Alcance</span>
-                        <span class="brief-step__hint">Nos ayuda a proponerte algo realista, no a encarecer nada.</span>
+                        <span class="brief-step__hint">Elige un presupuesto aproximado y un plazo para el proyecto.</span>
                     </span>
                 </legend>
 
@@ -322,7 +291,7 @@ $err = function (string $f) use ($errors): string {
                     <span class="brief-step__num">4</span>
                     <span>
                         <span class="brief-step__title">¿Cómo te contactamos?</span>
-                        <span class="brief-step__hint">Te escribimos solo por tu proyecto. Nada de spam.</span>
+                        <span class="brief-step__hint">Usaremos estos datos para responder a tu solicitud.</span>
                     </span>
                 </legend>
 

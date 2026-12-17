@@ -1,82 +1,55 @@
 <?php require_once base_path('views/partials/icons.php'); ?>
 
-<section class="relative pt-32 sm:pt-36 pb-12 overflow-hidden bg-[#EFEFEF]">
-    <div class="hero-canvas" aria-hidden="true">
-        <div class="hero-canvas__chroma"></div>
-        <div class="hero-canvas__fluted"></div>
-        <div class="hero-canvas__grain"></div>
-    </div>
-    <div class="relative z-20 max-w-[1000px] mx-auto px-5 sm:px-8">
-        <a href="<?= url('/') ?>" class="inline-flex items-center gap-2 text-[13px] font-mono mb-8 transition-colors hover:text-[#F26522]" style="color: var(--ink-soft);">
-            ← Volver al inicio
+<section data-nav-theme="dark" class="tw-page-hero">
+    <?php partial('page-hero-bg'); ?>
+    <div class="relative z-10 legal-hero-inner">
+        <a href="<?= url('/') ?>" class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-4 py-1.5 text-[13px] font-medium text-[#d7e5ff] transition-colors hover:bg-white/10 hover:text-white">
+            <?= icon('arrow-right', 'size-3.5 rotate-180') ?>
+            <span>Volver al inicio</span>
         </a>
-        <div class="section-badge mb-6">
-            <span class="section-badge__num">§</span>
-            <span class="section-badge__label">Legal</span>
-        </div>
-        <h1 class="font-medium leading-[1.05] tracking-[-0.03em] text-balance mb-3"
-            style="color: var(--ink); font-size: clamp(2rem, 5vw, 3.75rem);">
-            Política de <em class="text-italic-serif">Privacidad</em>.
+        <h1 class="mt-6 text-[clamp(32px,4.6vw,54px)] font-semibold leading-[1.1] tracking-[-0.03em] text-white">
+            Política de <span class="text-display-accent text-[#8cb8ff]">Privacidad</span>
         </h1>
-        <p class="text-[13px] font-mono mb-12" style="color: var(--ink-muted);">Última actualización: <?= date('d/m/Y') ?></p>
+        <p class="mt-2.5 text-[13.5px] text-[#b9cde9]" style="font-variant-numeric: tabular-nums;">Última actualización: <?= date('d/m/Y') ?></p>
     </div>
 </section>
 
-<section class="bg-white py-16 sm:py-20">
-    <div class="max-w-[820px] mx-auto px-5 sm:px-8">
-        <div class="prose-legal">
-            <p>
-                En <strong>KYROS Solutions</strong> respetamos tu privacidad. Esta política explica qué información recopilamos cuando interactúas con nuestro sitio kyrosrd.com y cómo la utilizamos.
-            </p>
-
-            <h2>1. Información que recopilamos</h2>
+<section data-nav-theme="light" class="ky-surface-light">
+    <div class="legal-layout">
+        <nav class="legal-toc" aria-label="Contenido de la página">
+            <p class="legal-toc__title">En esta página</p>
+            <ol>
+                <li><a href="#informacion-que-recopilamos"><span class="tabular-nums">01</span>Información que recopilamos</a></li>
+                <li><a href="#como-usamos-tu-informacion"><span class="tabular-nums">02</span>Cómo usamos tu información</a></li>
+                <li><a href="#conservacion-de-datos"><span class="tabular-nums">03</span>Conservación de datos</a></li>
+                <li><a href="#tus-derechos"><span class="tabular-nums">04</span>Tus derechos</a></li>
+                <li><a href="#seguridad"><span class="tabular-nums">05</span>Seguridad</a></li>
+                <li><a href="#contacto"><span class="tabular-nums">06</span>Contacto</a></li>
+            </ol>
+        </nav>
+        <div class="prose-kyros legal-prose">
+            <p>En <strong>KYROS Solutions</strong> respetamos tu privacidad. Esta política explica qué información recopilamos cuando interactúas con kyrosrd.com y cómo la utilizamos.</p>
+            <h2 id="informacion-que-recopilamos">1. Información que recopilamos</h2>
             <ul>
-                <li><strong>Información de contacto:</strong> nombre, email, empresa y teléfono que nos proporcionas voluntariamente al completar el formulario de contacto.</li>
-                <li><strong>Datos técnicos:</strong> dirección IP, tipo de navegador, sistema operativo y páginas visitadas (recopilados con fines de seguridad y analítica anónima).</li>
-                <li><strong>Cookies:</strong> utilizamos cookies estrictamente necesarias para el funcionamiento del sitio y la prevención de spam.</li>
+                <li><strong>Información de contacto:</strong> nombre, email, empresa y teléfono que nos proporcionas voluntariamente al completar nuestros formularios.</li>
+                <li><strong>Datos técnicos:</strong> dirección IP, tipo de navegador, sistema operativo y páginas visitadas con fines de seguridad y analítica.</li>
+                <li><strong>Cookies:</strong> cookies estrictamente necesarias para el funcionamiento del sitio y prevención de spam.</li>
             </ul>
-
-            <h2>2. Cómo usamos tu información</h2>
+            <h2 id="como-usamos-tu-informacion">2. Cómo usamos tu información</h2>
             <ul>
                 <li>Para responder tus consultas y entregar los servicios solicitados.</li>
-                <li>Para mejorar nuestro sitio web y servicios.</li>
-                <li>Para cumplir con obligaciones legales y proteger nuestros derechos.</li>
+                <li>Para mejorar nuestro sitio web y operaciones técnicas.</li>
+                <li>Para cumplir obligaciones legales y proteger nuestros derechos.</li>
             </ul>
             <p><strong>No vendemos ni compartimos</strong> tu información personal con terceros para fines de marketing.</p>
-
-            <h2>3. Conservación de datos</h2>
-            <p>
-                Conservamos tus datos solo durante el tiempo necesario para los fines descritos o según lo exija la ley. Puedes solicitar la eliminación de tus datos en cualquier momento escribiendo a <a href="mailto:info@kyrosrd.com">info@kyrosrd.com</a>.
-            </p>
-
-            <h2>4. Tus derechos</h2>
-            <p>Tienes derecho a acceder, rectificar, eliminar u oponerte al tratamiento de tus datos personales. Para ejercer estos derechos, contáctanos.</p>
-
-            <h2>5. Seguridad</h2>
-            <p>
-                Implementamos medidas técnicas y organizativas razonables para proteger tu información: cifrado en tránsito (HTTPS), control de accesos, auditorías periódicas y buenas prácticas de seguridad.
-            </p>
-
-            <h2>6. Cambios a esta política</h2>
-            <p>Podemos actualizar esta política ocasionalmente. La fecha de la última revisión aparece al inicio de este documento.</p>
-
-            <h2>7. Contacto</h2>
-            <p>
-                Si tienes preguntas sobre esta política, escríbenos a
-                <a href="mailto:info@kyrosrd.com">info@kyrosrd.com</a> o llámanos al
-                <a href="tel:+18495024061">+1 (849) 502-4061</a>.
-            </p>
+            <h2 id="conservacion-de-datos">3. Conservación de datos</h2>
+            <p>Conservamos tus datos solo durante el tiempo necesario para los fines descritos o según lo exija la ley. Puedes solicitar eliminación escribiendo a <a href="mailto:info@kyrosrd.com">info@kyrosrd.com</a>.</p>
+            <h2 id="tus-derechos">4. Tus derechos</h2>
+            <p>Tienes derecho a acceder, rectificar, eliminar u oponerte al tratamiento de tus datos personales.</p>
+            <h2 id="seguridad">5. Seguridad</h2>
+            <p>Implementamos medidas técnicas y organizativas rigurosas: cifrado en tránsito (HTTPS), control de accesos, auditorías periódicas y buenas prácticas de seguridad.</p>
+            <h2 id="contacto">6. Contacto</h2>
+            <p>Escríbenos a <a href="mailto:info@kyrosrd.com">info@kyrosrd.com</a> o llámanos al <a href="tel:+<?= kyros_phone_digits() ?>">+1 <?= KYROS_PHONE ?></a>.</p>
         </div>
     </div>
 </section>
-
-<style>
-    .prose-legal { color: var(--ink-soft); font-size: 16px; line-height: 1.75; }
-    .prose-legal h2 { color: var(--ink); font-size: 1.35rem; font-weight: 600; margin: 2.2em 0 0.6em; letter-spacing: -0.02em; }
-    .prose-legal p { margin: 0 0 1.25em; }
-    .prose-legal a { color: #F26522; text-decoration: underline; text-underline-offset: 3px; }
-    .prose-legal a:hover { color: #E05A1A; }
-    .prose-legal ul { margin: 0 0 1.5em 1.5em; }
-    .prose-legal li { margin-bottom: 0.6em; }
-    .prose-legal strong { color: var(--ink); font-weight: 600; }
-</style>

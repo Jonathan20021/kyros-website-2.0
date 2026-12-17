@@ -7,6 +7,10 @@ function icon(string $name, string $class = 'w-6 h-6'): string
 {
     $base = 'fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"';
     $icons = [
+        'network' => '<rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4m-7 4v-4h14v4"/>',
+        'megaphone' => '<path d="M3 9v6h5l12 5V4L8 9H3Zm5 0v6m-4 0 2 6h4l-2-6m14-5v4"/>',
+        'arrow-up-right' => '<path d="M5 19 19 5M5 5h14v14"/>',
+        'whatsapp' => '<path d="M4 17a10 10 0 1 1 3 3L2 22z"/><path d="M8 7c-1 1-1 3 2 6s5 4 7 2l-3-2-1.4 1C11 13 10 12 9 10.5L10 9 8.8 7Z"/>',
         'shield'    => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
         'lock'      => '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/>',
         'code'      => '<path d="M16 18l6-6-6-6"/><path d="M8 6l-6 6 6 6"/>',

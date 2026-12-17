@@ -47,42 +47,42 @@ $renderClinic = function ($idx, array $c) use ($days) {
     ?>
     <div class="med-clinic" data-clinic>
         <div class="med-clinic__head">
-            <span class="med-clinic__badge"><?= icon('map-pin', 'w-3.5 h-3.5') ?><span data-clinic-num>1</span></span>
-            <h3 class="med-clinic__title">Consultorio</h3>
+            <span class="med-clinic__badge" aria-hidden="true"><?= icon('map-pin', 'size-5') ?></span>
+            <h3 class="med-clinic__title">Consultorio <span data-clinic-num><?= (int) $idx + 1 ?></span></h3>
             <button type="button" class="med-clinic__remove" data-clinic-remove title="Quitar este consultorio">
-                <?= icon('trash', 'w-3.5 h-3.5') ?>
+                <?= icon('trash', 'size-4') ?>
                 <span>Quitar</span>
             </button>
         </div>
 
         <div class="brief-grid-2">
             <div class="brief-field">
-                <label class="brief-label">Centro médico o consultorio <span class="req">*</span></label>
-                <input type="text" name="<?= $n ?>[name]" class="brief-input" maxlength="160"
-                       placeholder="Ej: Centro Médico Real, Torre Profesional" value="<?= e((string) ($c['name'] ?? '')) ?>">
+                <label for="clinic-<?= $idx ?>-name" class="brief-label">Centro médico o consultorio <span class="req">*</span></label>
+                <input type="text" id="clinic-<?= $idx ?>-name" name="<?= $n ?>[name]" class="brief-input" maxlength="160"
+                       placeholder="Centro Médico Real" value="<?= e((string) ($c['name'] ?? '')) ?>">
             </div>
             <div class="brief-field">
-                <label class="brief-label">Consultorio / suite <span class="brief-optional">Opcional</span></label>
-                <input type="text" name="<?= $n ?>[suite]" class="brief-input" maxlength="60"
-                       placeholder="Ej: Suite 304, 3er piso" value="<?= e((string) ($c['suite'] ?? '')) ?>">
+                <label for="clinic-<?= $idx ?>-suite" class="brief-label">Consultorio / suite <span class="brief-optional">Opcional</span></label>
+                <input type="text" id="clinic-<?= $idx ?>-suite" name="<?= $n ?>[suite]" class="brief-input" maxlength="60"
+                       placeholder="Suite 304, tercer piso" value="<?= e((string) ($c['suite'] ?? '')) ?>">
             </div>
         </div>
 
         <div class="brief-field">
-            <label class="brief-label">Dirección</label>
-            <input type="text" name="<?= $n ?>[address]" class="brief-input" maxlength="300"
-                   placeholder="Av. Abraham Lincoln #955, Piantini, Santo Domingo" value="<?= e((string) ($c['address'] ?? '')) ?>">
+            <label for="clinic-<?= $idx ?>-address" class="brief-label">Dirección</label>
+            <input type="text" id="clinic-<?= $idx ?>-address" name="<?= $n ?>[address]" class="brief-input" maxlength="300"
+                   placeholder="Calle, número y sector" value="<?= e((string) ($c['address'] ?? '')) ?>">
         </div>
 
         <div class="brief-grid-2">
             <div class="brief-field">
-                <label class="brief-label">Teléfono de este consultorio <span class="brief-optional">Opcional</span></label>
-                <input type="tel" name="<?= $n ?>[phone]" class="brief-input" maxlength="40"
+                <label for="clinic-<?= $idx ?>-phone" class="brief-label">Teléfono de este consultorio <span class="brief-optional">Opcional</span></label>
+                <input type="tel" id="clinic-<?= $idx ?>-phone" name="<?= $n ?>[phone]" class="brief-input" maxlength="40"
                        placeholder="(809) 000-0000" value="<?= e((string) ($c['phone'] ?? '')) ?>">
             </div>
             <div class="brief-field">
-                <label class="brief-label">Enlace de Google Maps <span class="brief-optional">Opcional</span></label>
-                <input type="text" name="<?= $n ?>[maps]" class="brief-input" maxlength="500"
+                <label for="clinic-<?= $idx ?>-maps" class="brief-label">Enlace de Google Maps <span class="brief-optional">Opcional</span></label>
+                <input type="text" id="clinic-<?= $idx ?>-maps" name="<?= $n ?>[maps]" class="brief-input" maxlength="500"
                        placeholder="Pega aquí el enlace de tu ubicación" value="<?= e((string) ($c['maps'] ?? '')) ?>">
             </div>
         </div>
@@ -90,7 +90,7 @@ $renderClinic = function ($idx, array $c) use ($days) {
         <div class="med-sched">
             <div class="med-sched__head">
                 <span class="brief-label" style="margin-bottom:0;">Horario de consulta</span>
-                <button type="button" class="med-sched__copy" data-sched-copy>Aplicar el primer horario a todos</button>
+                <button type="button" class="med-sched__copy" data-sched-copy>Copiar el primer horario a los días activos</button>
             </div>
 
             <div class="med-sched__rows">
@@ -107,7 +107,7 @@ $renderClinic = function ($idx, array $c) use ($days) {
                         </label>
                         <div class="med-sched__times">
                             <input type="time" name="<?= $n ?>[sched][<?= e($key) ?>][from]" value="<?= e($from) ?>" aria-label="<?= e($full) ?> desde">
-                            <span class="med-sched__dash">—</span>
+                            <span class="med-sched__dash">a</span>
                             <input type="time" name="<?= $n ?>[sched][<?= e($key) ?>][to]" value="<?= e($to) ?>" aria-label="<?= e($full) ?> hasta">
                         </div>
                     </div>
@@ -123,35 +123,31 @@ $renderClinic = function ($idx, array $c) use ($days) {
 <!-- ════════════════════════════════════════════════════════════
      SUCCESS — replaces the form entirely
      ════════════════════════════════════════════════════════════ -->
-<section id="gracias" class="relative min-h-[80vh] flex items-center overflow-hidden bg-[#EFEFEF] pt-32 pb-20">
-    <div class="hero-canvas" aria-hidden="true">
-        <div class="hero-canvas__chroma"></div>
-        <div class="hero-canvas__fluted"></div>
-        <div class="hero-canvas__grain"></div>
-    </div>
-    <div class="relative z-20 max-w-[760px] mx-auto px-5 sm:px-8 text-center">
-        <span class="brief-check brief-check--med" aria-hidden="true">
+<section id="gracias" data-nav-theme="dark" class="project-confirmation tw-page-hero min-h-[78vh] flex items-center">
+    <?php partial('page-hero-bg'); ?>
+    <div class="relative z-10 max-w-[760px] mx-auto px-5 sm:px-8 text-center">
+        <span class="brief-check" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M20 6L9 17l-5-5" class="brief-check__path"/>
             </svg>
         </span>
-        <h1 class="font-medium leading-[1.06] tracking-[-0.03em] text-balance mt-8"
-            style="color: var(--ink); font-size: clamp(1.9rem, 5.5vw, 3.6rem);">
-            Gracias<?= $sentName ? ', ' . e($sentName) : '' ?>.<br>Ya tenemos tu historia clínica digital.
+        <h1 class="text-balance mt-8 text-[clamp(32px,4.8vw,58px)] font-semibold leading-[1.08] tracking-[-0.03em] text-white">
+            Gracias<?= $sentName ? ', ' . e($sentName) : '' ?>.<br>
+            <span class="text-display-accent text-[#8cb8ff]">Ya tenemos tu historia clínica digital.</span>
         </h1>
-        <p class="mt-5 text-[15px] sm:text-[17px] leading-[1.65] max-w-[560px] mx-auto" style="color: var(--ink-soft);">
-            Revisamos tu información y te contactamos en <strong style="color: var(--ink);">menos de 24 horas hábiles</strong>
-            con la propuesta<?= $sentPlan && isset($plans[$sentPlan]) ? ' del plan <strong style="color: var(--ink);">' . e($plans[$sentPlan]['name']) . '</strong>' : '' ?> y el calendario de trabajo.
+        <p class="mt-5 text-[16px] leading-[1.65] max-w-[560px] mx-auto text-[#d3d5dd]">
+            Revisamos tu información y te contactamos en <strong class="text-white">menos de 24 horas hábiles</strong>
+            con la propuesta<?= $sentPlan && isset($plans[$sentPlan]) ? ' del plan <strong class="text-white">' . e($plans[$sentPlan]['name']) . '</strong>' : '' ?> y el calendario de trabajo.
         </p>
 
         <?php if ($ref): ?>
-            <div class="brief-ref mt-8">
-                <span class="brief-ref__label">Tu referencia</span>
-                <span class="brief-ref__code"><?= e($ref) ?></span>
+            <div class="mt-8 inline-flex items-center gap-3 rounded-2xl border border-white/15 bg-white/[0.06] px-5 py-3">
+                <span class="text-[12.5px] uppercase tracking-[0.12em] text-white/60">Tu referencia</span>
+                <span class="font-mono text-[15px] font-bold text-[#8cb8ff]"><?= e($ref) ?></span>
             </div>
         <?php endif; ?>
 
-        <p class="mt-5 text-[13px]" style="color: var(--ink-muted);">
+        <p class="mt-5 text-[13.5px] text-white/60">
             <?php if ($clientMail === '1'): ?>
                 Te enviamos una copia por correo. Si no la ves, revisa la carpeta de spam.
             <?php else: ?>
@@ -159,82 +155,46 @@ $renderClinic = function ($idx, array $c) use ($days) {
             <?php endif; ?>
         </p>
 
-        <div class="mt-10 flex flex-wrap gap-3 justify-center">
-            <a href="<?= url('/services/medical-websites') ?>" class="btn-med group">
-                <span class="text-roll"><span class="text-roll__inner"><span>Volver al servicio</span><span>Volver al servicio</span></span></span>
-                <span class="arrow-circle arrow-circle__med">
-                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5l5 5-5 5"/></svg>
-                </span>
-            </a>
-            <a href="<?= url('/') ?>" class="inline-flex items-center px-5 py-3 text-[14px] font-medium rounded-full border border-[rgba(17,17,17,0.14)] hover:bg-[rgba(17,17,17,0.04)] transition-colors" style="color: var(--ink);">
-                Volver al inicio
-            </a>
+        <div class="mt-10 flex flex-wrap gap-4 justify-center">
+            <?= tw_btn('Volver Al Servicio', url('/services/medical-websites'), 'blue', 'arrow') ?>
+            <?= tw_btn('Volver Al Inicio', url('/'), 'white', 'arrow') ?>
         </div>
     </div>
 </section>
 
 <?php else: ?>
-<!-- ════════════════════════════════════════════════════════════
-     HERO
-     ════════════════════════════════════════════════════════════ -->
-<section class="relative pt-32 sm:pt-36 pb-12 overflow-hidden bg-[#EFEFEF]">
-    <div class="hero-canvas" aria-hidden="true">
-        <div class="hero-canvas__chroma"></div>
-        <div class="hero-canvas__fluted"></div>
-        <div class="hero-canvas__grain"></div>
-    </div>
-    <div class="relative z-20 max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-        <div class="section-badge mb-6">
-            <span class="section-badge__num">+</span>
-            <span class="section-badge__label">Tu página web médica</span>
-        </div>
-        <div class="grid lg:grid-cols-12 gap-8 items-end">
-            <div class="lg:col-span-8">
-                <h1 class="font-medium leading-[1.05] tracking-[-0.03em] text-balance"
-                    style="color: var(--ink); font-size: clamp(2rem, 6vw, 4.2rem);">
-                    Cuéntanos de tu <span class="text-italic-serif" style="color: #0D9488;">práctica</span>.
-                </h1>
-            </div>
-            <div class="lg:col-span-4">
-                <p class="text-[15px] sm:text-[16px] leading-[1.65]" style="color: var(--ink-soft);">
-                    Cinco pasos, unos 10 minutos. Todo lo que llenes aquí es exactamente lo que llevará tu sitio, así que tómate tu tiempo.
-                </p>
-                <p class="mt-3 text-[13px] flex items-center gap-2" style="color: var(--ink-muted);">
-                    <span class="stat-panel__dot" style="margin-top:0;"></span>
-                    Puedes dejarlo a medias: guardamos tu avance en este navegador
-                </p>
-            </div>
-        </div>
+<section data-nav-theme="dark" class="tw-page-hero">
+    <?php partial('page-hero-bg'); ?>
+    <div class="relative z-10 mx-auto max-w-[1240px] px-4 md:px-6 text-center">
+        <span class="tw-badge-dark">Mi página médica</span>
+        <h1 class="mx-auto mt-5 max-w-[860px] text-balance text-white">
+            <span class="block text-[clamp(34px,5vw,62px)] font-semibold leading-[1.08] tracking-[-0.03em]">
+                Cuéntanos sobre
+            </span>
+            <span class="text-display-accent mt-1 block text-[clamp(40px,5.6vw,70px)] leading-[1.05] text-[#8cb8ff]">
+                tu práctica médica
+            </span>
+        </h1>
+        <p class="mx-auto mt-4 max-w-[600px] text-[16px] leading-[1.6] text-[#d3d5dd]">
+            Completa los cinco pasos en unos 10 minutos. Tu avance se guarda automáticamente en este navegador.
+        </p>
     </div>
 </section>
 
 <!-- ════════════════════════════════════════════════════════════
      FORM
      ════════════════════════════════════════════════════════════ -->
-<section id="form" class="bg-white pt-10 pb-20 sm:pb-28">
+<section id="form" data-nav-theme="light" class="project-brief medical-brief">
     <div class="brief-shell">
 
         <!-- ── Sticky rail (desktop) ── -->
         <aside class="brief-rail" aria-hidden="true">
             <div class="brief-rail__inner">
-                <ol class="brief-rail__list" data-med-rail></ol>
+                <ol class="brief-rail__list" data-med-rail aria-label="Pasos de la solicitud"></ol>
                 <div class="brief-rail__trust">
-                    <p class="brief-rail__trust-item">
-                        <span class="stat-panel__dot" style="margin-top:0;"></span>
-                        Respuesta en &lt; 24 h hábiles
-                    </p>
-                    <p class="brief-rail__trust-item">
-                        <?= icon('shield', 'w-3.5 h-3.5') ?>
-                        Tu información no se comparte
-                    </p>
-                    <p class="brief-rail__trust-item">
-                        <?= icon('clock', 'w-3.5 h-3.5') ?>
-                        Toma ~10 minutos
-                    </p>
-                    <p class="brief-rail__trust-item" data-med-saved hidden>
-                        <?= icon('check-circle', 'w-3.5 h-3.5') ?>
-                        <span>Avance guardado</span>
-                    </p>
+                    <p class="brief-rail__trust-item"><?= icon('clock', 'size-4') ?> Unos 10 minutos</p>
+                    <p class="brief-rail__trust-item"><?= icon('mail', 'size-4') ?> Respuesta en 24 h hábiles</p>
+                    <p class="brief-rail__trust-item"><?= icon('stethoscope', 'size-4') ?> Solo datos profesionales</p>
                 </div>
             </div>
         </aside>
@@ -251,11 +211,11 @@ $renderClinic = function ($idx, array $c) use ($days) {
         <?php if ($errors): ?>
             <div class="brief-alert mb-6" role="alert">
                 <?= icon('x', 'w-4 h-4') ?>
-                <span>Revisa los campos marcados: falta algo por completar.</span>
+                <span>Revisa los campos marcados para continuar.</span>
             </div>
         <?php endif; ?>
 
-        <form id="med-form" method="POST" action="<?= url('/mi-pagina-medica') ?>" enctype="multipart/form-data" novalidate>
+        <form id="med-form" <?= ($errors || $generalErr) ? 'data-returned' : '' ?> method="POST" action="<?= url('/mi-pagina-medica') ?>" enctype="multipart/form-data" novalidate>
             <?= csrf_field() ?>
             <!-- honeypot -->
             <div class="hp-field" aria-hidden="true">
@@ -266,11 +226,11 @@ $renderClinic = function ($idx, array $c) use ($days) {
             <!-- Progress: only meaningful once JS turns this into a wizard -->
             <div class="brief-progress" data-med-progress hidden>
                 <div class="brief-progress__head">
-                    <span class="brief-progress__count" data-med-count>Paso 1 de 5</span>
+                    <span class="brief-progress__count" data-med-count aria-live="polite" aria-atomic="true">Paso 1 de 5</span>
+                    <span class="med-save-status" data-med-saved hidden><?= icon('check-circle', 'size-4') ?> Avance guardado</span>
                     <span class="brief-progress__pct" data-med-pct>20%</span>
                 </div>
-                <div class="brief-progress__bar"><span class="brief-progress__fill brief-progress__fill--med" data-med-fill></span></div>
-                <div class="brief-progress__steps" data-med-dots></div>
+                <div class="brief-progress__bar"><span class="brief-progress__fill" data-med-fill></span></div>
             </div>
 
             <!-- ══════════════ STEP 1 — IDENTIDAD ══════════════ -->
@@ -278,8 +238,8 @@ $renderClinic = function ($idx, array $c) use ($days) {
                 <legend class="brief-step__legend">
                     <span class="brief-step__num">1</span>
                     <span>
-                        <span class="brief-step__title">¿Quién eres?</span>
-                        <span class="brief-step__hint">Como quieres que aparezca en tu página.</span>
+                        <span class="brief-step__title">Tu perfil profesional</span>
+                        <span class="brief-step__hint">Escribe tu nombre y especialidad tal como quieres que los vean tus pacientes.</span>
                     </span>
                 </legend>
 
@@ -321,9 +281,9 @@ $renderClinic = function ($idx, array $c) use ($days) {
                 </div>
 
                 <div class="brief-field">
-                    <label class="brief-label" for="subspecialty">Subespecialidad o área de enfoque <span class="brief-optional">Opcional</span></label>
+                    <label class="brief-label" for="subspecialty">Subespecialidad <span class="brief-optional">Opcional</span></label>
                     <input type="text" id="subspecialty" name="subspecialty" class="brief-input"
-                           placeholder="Ej: Cardiología intervencionista · Cirugía de mano · Ortodoncia invisible" maxlength="200"
+                           placeholder="Cardiología intervencionista" maxlength="200"
                            value="<?= e((string) old('subspecialty')) ?>">
                     <p class="brief-hint" style="margin-top:6px;">Si atiendes varias, sepáralas con comas.</p>
                 </div>
@@ -333,7 +293,7 @@ $renderClinic = function ($idx, array $c) use ($days) {
                         <label class="brief-label" for="license">Exequátur / colegiatura <span class="brief-optional">Opcional</span></label>
                         <input type="text" id="license" name="license" class="brief-input"
                                placeholder="Ej: 123456" maxlength="60" value="<?= e((string) old('license')) ?>">
-                        <p class="brief-hint" style="margin-top:6px;">Mostrarlo transmite confianza, pero es decisión tuya.</p>
+                        <p class="brief-hint" style="margin-top:6px;">Inclúyelo si deseas publicarlo.</p>
                     </div>
                     <div class="brief-field">
                         <label class="brief-label" for="years_experience">Años de experiencia <span class="brief-optional">Opcional</span></label>
@@ -348,14 +308,14 @@ $renderClinic = function ($idx, array $c) use ($days) {
                 <legend class="brief-step__legend">
                     <span class="brief-step__num">2</span>
                     <span>
-                        <span class="brief-step__title">¿Cómo te contactan?</span>
-                        <span class="brief-step__hint">Estos datos van visibles en tu sitio.</span>
+                        <span class="brief-step__title">Datos de contacto</span>
+                        <span class="brief-step__hint">Indica qué canales de contacto quieres publicar en tu página.</span>
                     </span>
                 </legend>
 
                 <div class="brief-grid-2">
                     <div class="brief-field">
-                        <label class="brief-label" for="email">Email <span class="req">*</span></label>
+                        <label class="brief-label" for="email">Correo electrónico <span class="req">*</span></label>
                         <input type="email" id="email" name="email" class="brief-input <?= $err('email') ? 'is-invalid' : '' ?>"
                                placeholder="doctor@ejemplo.com" maxlength="180" autocomplete="email"
                                value="<?= e((string) old('email')) ?>" data-med-required>
@@ -384,7 +344,7 @@ $renderClinic = function ($idx, array $c) use ($days) {
                     <span class="brief-label">¿Tienes dominio propio? <span class="brief-optional">Opcional</span></span>
                     <div class="brief-chips">
                         <?php foreach ($domains as $key => $label): ?>
-                            <label class="brief-chip brief-chip--med">
+                            <label class="brief-chip">
                                 <input type="radio" name="domain_status" value="<?= e($key) ?>" <?= old('domain_status') === $key ? 'checked' : '' ?> data-med-domain>
                                 <span><?= e($label) ?></span>
                             </label>
@@ -420,7 +380,7 @@ $renderClinic = function ($idx, array $c) use ($days) {
                     <span class="brief-step__num">3</span>
                     <span>
                         <span class="brief-step__title">Tu trayectoria</span>
-                        <span class="brief-step__hint">El contenido real de tu página. Escribe como le hablarías a un paciente.</span>
+                        <span class="brief-step__hint">Cuéntales a tus pacientes qué experiencia tienes y qué servicios ofreces.</span>
                     </span>
                 </legend>
 
@@ -433,7 +393,7 @@ $renderClinic = function ($idx, array $c) use ($days) {
                         <?php if ($e = $err('bio')): ?>
                             <span class="brief-err"><?= e($e) ?></span>
                         <?php else: ?>
-                            <span class="brief-hint">Mínimo 40 caracteres. No te preocupes por la redacción: la pulimos nosotros.</span>
+                            <span class="brief-hint">Escribe al menos 40 caracteres.</span>
                         <?php endif; ?>
                         <span class="brief-count" data-count-for="bio">0 / 3000</span>
                     </div>
@@ -452,7 +412,7 @@ $renderClinic = function ($idx, array $c) use ($days) {
                     <textarea id="services_offered" name="services_offered" rows="4" class="brief-input"
                               placeholder="Ej:&#10;· Consulta cardiológica&#10;· Electrocardiograma&#10;· Prueba de esfuerzo&#10;· Ecocardiograma doppler&#10;· Monitoreo Holter 24h"
                               maxlength="3000"><?= e((string) old('services_offered')) ?></textarea>
-                    <p class="brief-hint" style="margin-top:6px;">Cada uno puede convertirse en una página propia y traerte pacientes desde Google.</p>
+                    <p class="brief-hint" style="margin-top:6px;">Escribe un servicio por línea.</p>
                 </div>
 
                 <div class="brief-grid-2">
@@ -472,7 +432,7 @@ $renderClinic = function ($idx, array $c) use ($days) {
                 <!-- Uploads -->
                 <div class="brief-field">
                     <span class="brief-label">Tu logo y tu foto <span class="brief-optional">Opcional</span></span>
-                    <p class="brief-hint" style="margin-bottom:12px;">Si no tienes logo, no te preocupes: lo diseñamos contigo. JPG, PNG o WEBP, máximo 5 MB cada uno.</p>
+                    <p class="brief-hint" style="margin-bottom:12px;">JPG, PNG o WebP de hasta 5 MB por imagen. Si vuelves más tarde, tendrás que adjuntarlas de nuevo.</p>
 
                     <div class="med-uploads">
                         <?php foreach ([
@@ -509,8 +469,8 @@ $renderClinic = function ($idx, array $c) use ($days) {
                 <legend class="brief-step__legend">
                     <span class="brief-step__num">4</span>
                     <span>
-                        <span class="brief-step__title">¿Dónde y cuándo atiendes?</span>
-                        <span class="brief-step__hint">Agrega todos los centros donde pasas consulta.</span>
+                        <span class="brief-step__title">Consultorios y horarios</span>
+                        <span class="brief-step__hint">Añade cada centro donde atiendes y marca los días de consulta.</span>
                     </span>
                 </legend>
 
@@ -535,24 +495,25 @@ $renderClinic = function ($idx, array $c) use ($days) {
                 <legend class="brief-step__legend">
                     <span class="brief-step__num">5</span>
                     <span>
-                        <span class="brief-step__title">Tu plan</span>
-                        <span class="brief-step__hint">Puedes cambiarlo después: esto solo nos orienta.</span>
+                        <span class="brief-step__title">Elige tu plan</span>
+                        <span class="brief-step__hint">Puedes ajustar tu elección con el equipo de KYROS antes de contratar.</span>
                     </span>
                 </legend>
 
                 <div class="brief-field">
-                    <span class="brief-label">¿Cuál plan te interesa? <span class="req">*</span></span>
+                    <span class="brief-label">Plan para tu página <span class="req">*</span></span>
                     <div class="med-plan-pick">
                         <?php foreach ($plans as $key => $p): ?>
                             <label class="med-pick">
                                 <input type="radio" name="plan" value="<?= e($key) ?>" <?= $selectedPlan === $key ? 'checked' : '' ?> data-med-required-group="plan">
                                 <span class="med-pick__box">
-                                    <span class="med-pick__tick"><?= icon('check', 'w-3 h-3') ?></span>
+                                    <span class="med-pick__tick" aria-hidden="true"><?= icon('check', 'w-3 h-3') ?></span>
                                     <?php if ($p['popular']): ?><span class="med-pick__flag">Más pedido</span><?php endif; ?>
                                     <span class="med-pick__name"><?= e($p['name']) ?></span>
-                                    <span class="med-pick__price"><?= e(MedicalSiteController::planPriceText($key)) ?></span>
+                                    <span class="med-pick__price"><?= e(MedicalSiteController::formatDop($p['price'])) ?></span>
+                                    <span class="med-pick__billing"><?= !empty($p['price_monthly']) ? '+ '.e(MedicalSiteController::formatDop($p['price_monthly'])).' al mes' : e(ucfirst($p['unit'])) ?></span>
                                     <span class="med-pick__desc"><?= e($p['blurb']) ?></span>
-                                    <span class="med-pick__meta"><?= e($p['pages']) ?> · entrega en <?= e($p['delivery']) ?></span>
+                                    <span class="med-pick__meta"><?= e($p['pages']) ?><br>Entrega en <?= e($p['delivery']) ?></span>
                                 </span>
                             </label>
                         <?php endforeach; ?>
@@ -564,12 +525,20 @@ $renderClinic = function ($idx, array $c) use ($days) {
                 </div>
 
                 <div class="brief-field">
-                    <span class="brief-label">¿Qué te gustaría que tenga? <span class="brief-optional">Marca todo lo que aplique</span></span>
-                    <div class="med-extras">
-                        <?php foreach ($extras as $key => [$label, $desc]): ?>
+                    <span class="brief-label">Funciones adicionales <span class="brief-optional">Elige las que te interesen</span></span>
+                    <div class="med-extras brief-cards">
+                        <?php
+                        $symbols = [
+                            'agenda' => 'calendar', 'blog' => 'file-text', 'galeria' => 'layers',
+                            'antes-despues' => 'eye', 'testimonios' => 'message', 'video' => 'play',
+                            'bilingue' => 'globe', 'telemedicina' => 'stethoscope', 'pagos' => 'briefcase',
+                            'newsletter' => 'mail', 'faq' => 'lightbulb', 'seguros' => 'shield',
+                        ];
+                        foreach ($extras as $key => [$label, $desc]): ?>
                             <label class="brief-card">
                                 <input type="checkbox" name="extras[]" value="<?= e($key) ?>" <?= in_array($key, $oldExtras, true) ? 'checked' : '' ?>>
                                 <span class="brief-card__box">
+                                    <span class="brief-symbol" aria-hidden="true"><?= icon($symbols[$key] ?? 'plus', 'size-6') ?></span>
                                     <span class="brief-card__tick" aria-hidden="true">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
                                     </span>
@@ -585,7 +554,7 @@ $renderClinic = function ($idx, array $c) use ($days) {
                     <span class="brief-label">¿Cómo prefieres recibir las citas? <span class="brief-optional">Opcional</span></span>
                     <div class="brief-chips">
                         <?php foreach ($booking as $key => $label): ?>
-                            <label class="brief-chip brief-chip--med">
+                            <label class="brief-chip">
                                 <input type="radio" name="booking" value="<?= e($key) ?>" <?= old('booking') === $key ? 'checked' : '' ?>>
                                 <span><?= e($label) ?></span>
                             </label>
@@ -597,7 +566,7 @@ $renderClinic = function ($idx, array $c) use ($days) {
                     <span class="brief-label">¿Para cuándo la necesitas? <span class="brief-optional">Opcional</span></span>
                     <div class="brief-chips">
                         <?php foreach ($launch as $key => $label): ?>
-                            <label class="brief-chip brief-chip--med">
+                            <label class="brief-chip">
                                 <input type="radio" name="launch_when" value="<?= e($key) ?>" <?= old('launch_when') === $key ? 'checked' : '' ?>>
                                 <span><?= e($label) ?></span>
                             </label>
@@ -610,7 +579,7 @@ $renderClinic = function ($idx, array $c) use ($days) {
                     <input type="text" id="design_refs" name="design_refs" class="brief-input"
                            placeholder="Pega una o dos direcciones de webs que te gusten" maxlength="500"
                            value="<?= e((string) old('design_refs')) ?>">
-                    <p class="brief-hint" style="margin-top:6px;">Pueden ser de cualquier rubro. Nos ayuda a entender tu gusto en 5 segundos.</p>
+                    <p class="brief-hint" style="margin-top:6px;">Puedes incluir referencias de cualquier sector.</p>
                 </div>
 
                 <div class="brief-field">
@@ -632,11 +601,11 @@ $renderClinic = function ($idx, array $c) use ($days) {
                     Atrás
                 </button>
                 <div class="brief-nav__spacer"></div>
-                <button type="button" class="brief-btn brief-btn--med" data-med-next hidden>
+                <button type="button" class="brief-btn brief-btn--primary" data-med-next hidden>
                     Continuar
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5l5 5-5 5"/></svg>
                 </button>
-                <button type="submit" class="brief-btn brief-btn--med" data-med-submit>
+                <button type="submit" class="brief-btn brief-btn--primary" data-med-submit>
                     <span data-med-submit-label>Enviar mi solicitud</span>
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5l5 5-5 5"/></svg>
                 </button>

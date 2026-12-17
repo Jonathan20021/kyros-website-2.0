@@ -3,6 +3,41 @@ declare(strict_types=1);
 
 class Project
 {
+    private static function snapshot(): array
+    {
+        return require base_path('app/data/published-projects.php');
+    }
+
+    /**
+     * Proyectos de clientes publicados. Las apps propias de KYROS (las que
+     * tienen su espacio en /productos) se quedan fuera aunque estén en el CMS.
+     * En la portada: primero los destacados, hasta cuatro.
+     */
+    public static function published(bool $home = false): array
+    {
+        try {
+            $rows = self::all('published');
+        } catch (RuntimeException $e) {
+            $rows = self::snapshot();
+        }
+        $rows = array_values(array_filter($rows, fn($p) => !KyrosProduct::forUrl($p['external_url'] ?? '')));
+        if (!$home) return $rows;
+
+        $featured = array_filter($rows, fn($p) => !empty($p['featured']));
+        $others   = array_filter($rows, fn($p) => empty($p['featured']));
+        return array_slice([...$featured, ...$others], 0, 4);
+    }
+
+    public static function publishedBySlug(string $slug): ?array
+    {
+        try {
+            $row = self::findBySlug($slug);
+            return ($row['status'] ?? null) === 'published' ? $row : null;
+        } catch (RuntimeException $e) {
+            return array_column(self::snapshot(), null, 'slug')[$slug] ?? null;
+        }
+    }
+
     public static function all(string $status = 'published', int $limit = 0, bool $featuredOnly = false): array
     {
         $sql = "SELECT * FROM projects WHERE status = ?";

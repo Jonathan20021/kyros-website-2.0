@@ -1,311 +1,267 @@
 <?php
 require_once base_path('views/partials/icons.php');
 
-/**
- * Páginas web para médicos.
- *
- * Standalone rather than the shared service-detail partial: this page has to
- * carry a price table, a specialty index and a "what a patient finds today"
- * comparison, and the section order that sells it (problem → solution → price)
- * is not the order that partial renders. It reuses the same design-system
- * classes so it still reads as one of the service pages.
- */
-
-$fg = '#0D9488';   // teal-600 — clinical, and unused by the other five services
-$bg = '#F0FDFA';
-$bd = '#99F6E4';
-
-$plans  = MedicalSiteController::PLANS;
-$addons = MedicalSiteController::ADDONS;
-$specs  = MedicalSiteController::SPECIALTIES;
-$fx     = Fx::usdToDop();
-
+$plans   = MedicalSiteController::PLANS;
+$addons  = MedicalSiteController::ADDONS;
+$specs   = MedicalSiteController::SPECIALTIES;
+$fx      = Fx::usdToDop();
 $formUrl = url('/mi-pagina-medica');
 ?>
 
-<!-- ════════════════════════════════════════════════════════════
-     HERO
-     ════════════════════════════════════════════════════════════ -->
-<section id="svc-hero" class="relative pt-32 sm:pt-36 pb-20 overflow-hidden bg-[#EFEFEF]">
-    <div class="hero-canvas" aria-hidden="true">
-        <div class="hero-canvas__chroma"></div>
-        <canvas id="svc-scene" class="svc-scene" data-scene="medical" data-accent="13, 148, 136"></canvas>
-        <div class="hero-canvas__fluted"></div>
-        <div class="hero-canvas__grain"></div>
-    </div>
+<!-- MEDICAL WEBSITES MIDNIGHT COBALT HERO -->
+<section id="svc-hero" data-nav-theme="dark" class="tw-page-hero">
+    <?php partial('page-hero-bg'); ?>
 
-    <div class="relative z-20 max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-        <a href="<?= url('/services') ?>" class="inline-flex items-center gap-2 text-[13px] font-mono mb-10 transition-colors hover:text-[#0D9488]" style="color: var(--ink-soft);">
-            ← Volver a servicios
+    <div class="relative z-10 mx-auto max-w-[1240px] px-4 md:px-6">
+        <a href="<?= url('/services') ?>" class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-4 py-1.5 text-[13px] font-medium text-[#d7e5ff] transition-colors hover:bg-white/10 hover:text-white">
+            <?= icon('arrow-right', 'size-3.5 rotate-180') ?>
+            <span>Todos los servicios</span>
         </a>
 
-        <div class="grid lg:grid-cols-12 gap-10 items-end">
-            <div class="lg:col-span-8">
-                <div class="inline-flex items-center gap-2 mb-7 px-3 py-1.5 rounded-full text-[12px] font-medium" style="background: <?= $bg ?>; color: <?= $fg ?>; border: 1px solid <?= $bd ?>;">
-                    <span class="w-1.5 h-1.5 rounded-full" style="background: <?= $fg ?>;"></span>
-                    Páginas web para el sector salud
-                </div>
-                <h1 class="font-medium leading-[1.05] tracking-[-0.03em] text-balance"
-                    style="color: var(--ink); font-size: clamp(2rem, 5.5vw, 4.2rem);">
-                    Tus pacientes te buscan en Google.<br>
-                    <span class="text-italic-serif" style="color: <?= $fg ?>;">Que te encuentren</span>.
-                </h1>
-                <p class="text-[16px] sm:text-[17px] leading-[1.6] max-w-2xl mt-7" style="color: var(--ink-soft);">
-                    Sitios web para médicos, especialistas, odontólogos, psicólogos y centros de salud. Tu trayectoria, tus consultorios, tus horarios y un botón para pedir cita —
-                    en una página que se ve tan profesional como tu consulta.
-                </p>
-
-                <div class="flex flex-wrap items-center gap-3 sm:gap-4 mt-9">
-                    <a href="<?= e($formUrl) ?>" class="btn-med group">
-                        <span class="text-roll">
-                            <span class="text-roll__inner">
-                                <span>Solicitar mi página</span>
-                                <span>Solicitar mi página</span>
-                            </span>
-                        </span>
-                        <span class="arrow-circle arrow-circle__med">
-                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5l5 5-5 5"/></svg>
-                        </span>
-                    </a>
-                    <a href="#planes" class="inline-flex items-center gap-2 px-5 py-3 rounded-full text-[14px] font-medium bg-white border border-[rgba(17,17,17,0.10)] hover:border-[#0D9488] transition-colors" style="color: var(--ink);">
-                        Ver planes y precios
-                    </a>
-                </div>
-            </div>
-
-            <div class="lg:col-span-4">
-                <div class="rounded-2xl p-7 border border-[rgba(17,17,17,0.08)] relative overflow-hidden" style="background: #fff; box-shadow: 0 12px 28px -8px rgba(0,0,0,0.08);">
-                    <div class="absolute -top-12 -right-12 w-56 h-56 rounded-full" style="background: <?= $fg ?>; opacity: 0.12; filter: blur(40px);"></div>
-                    <div class="relative">
-                        <span class="w-12 h-12 rounded-xl flex items-center justify-center mb-5" style="background: <?= $bg ?>; color: <?= $fg ?>; border: 1px solid <?= $bd ?>;">
-                            <?= icon('stethoscope', 'w-6 h-6') ?>
-                        </span>
-                        <h3 class="font-medium text-[16px] tracking-tight mb-1" style="color: var(--ink);">Por qué importa</h3>
-                        <p class="text-[12px] font-mono mb-5" style="color: var(--ink-muted);">Cómo elige un paciente hoy</p>
-
-                        <div class="grid grid-cols-2 gap-3">
-                            <?php foreach ([
-                                ['77%', 'Busca en internet antes de pedir cita'],
-                                ['1ro',  'El sitio propio manda sobre los directorios'],
-                                ['7 días', 'Desde la primera versión en línea'],
-                                ['24/7', 'Tu consulta, siempre visible'],
-                            ] as $m): ?>
-                                <div class="p-3.5 rounded-xl border border-[rgba(17,17,17,0.06)] bg-[#FAFAFA]">
-                                    <div class="text-[clamp(1.4rem,2.5vw,1.9rem)] font-medium tracking-[-0.03em] leading-none mb-2" style="color: <?= $fg ?>;"><?= e($m[0]) ?></div>
-                                    <div class="text-[10px] font-mono uppercase tracking-[0.16em] leading-snug" style="color: var(--ink-muted);"><?= e($m[1]) ?></div>
-                                </div>
-                            <?php endforeach; ?>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- ════════════════════════════════════════════════════════════
-     THE REALITY CHECK — sin web vs. con web
-     ════════════════════════════════════════════════════════════ -->
-<section class="bg-white py-16 sm:py-20 lg:py-24">
-    <div class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-        <div class="grid lg:grid-cols-12 gap-10 mb-12 items-end">
+        <div class="mt-8 grid items-center gap-10 lg:grid-cols-12">
             <div class="lg:col-span-7">
-                <div class="section-badge mb-6">
-                    <span class="section-badge__num">1</span>
-                    <span class="section-badge__label">La realidad</span>
-                </div>
-                <h2 class="font-medium leading-[1.05] tracking-[-0.03em] text-balance"
-                    style="color: var(--ink); font-size: clamp(1.75rem, 4vw, 3rem);">
-                    Qué encuentra un paciente <em class="text-italic-serif" style="color: <?= $fg ?>;">cuando busca tu nombre</em>.
-                </h2>
-            </div>
-            <div class="lg:col-span-4 lg:col-start-9">
-                <p class="text-[15px] leading-relaxed" style="color: var(--ink-soft);">
-                    Antes de llamar a tu consultorio, el paciente ya te buscó. Lo que ve en esos 30 segundos decide si marca el teléfono o sigue de largo.
-                </p>
-            </div>
-        </div>
-
-        <div class="grid md:grid-cols-2 gap-5">
-            <!-- Sin web -->
-            <div class="med-compare med-compare--bad">
-                <div class="med-compare__head">
-                    <span class="med-compare__dot"></span>
-                    <span class="med-compare__label">Hoy, sin página propia</span>
-                </div>
-                <ul class="med-compare__list">
-                    <?php foreach ([
-                        'Un perfil de directorio con datos desactualizados de hace tres años',
-                        'Un número de teléfono que ya no usas',
-                        'Reseñas que no controlas, en un sitio que no es tuyo',
-                        'Ninguna mención de tu especialidad, tus estudios ni tu experiencia',
-                        'Horarios incorrectos: el paciente llega y el consultorio está cerrado',
-                        'Tu competencia aparece primero, con foto y con sitio web',
-                    ] as $item): ?>
-                        <li>
-                            <span class="med-compare__icon"><?= icon('x', 'w-3 h-3') ?></span>
-                            <?= e($item) ?>
-                        </li>
-                    <?php endforeach; ?>
-                </ul>
-            </div>
-
-            <!-- Con web -->
-            <div class="med-compare med-compare--good">
-                <div class="med-compare__head">
-                    <span class="med-compare__dot"></span>
-                    <span class="med-compare__label">Con tu página de KYROS</span>
-                </div>
-                <ul class="med-compare__list">
-                    <?php foreach ([
-                        'Tu nombre, tu foto y tu especialidad, con la información que tú decides',
-                        'Tu trayectoria completa: formación, certificaciones y años de experiencia',
-                        'Todos tus consultorios con dirección, mapa y horarios reales',
-                        'Un botón de WhatsApp que abre el chat contigo, sin intermediarios',
-                        'Los seguros y ARS que aceptas, respondidos antes de que pregunten',
-                        'Apareces en Google Maps y en las búsquedas de tu especialidad en tu ciudad',
-                    ] as $item): ?>
-                        <li>
-                            <span class="med-compare__icon"><?= icon('check', 'w-3 h-3') ?></span>
-                            <?= e($item) ?>
-                        </li>
-                    <?php endforeach; ?>
-                </ul>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- ════════════════════════════════════════════════════════════
-     FEATURES
-     ════════════════════════════════════════════════════════════ -->
-<section id="incluye" class="bg-[#F5F5F5] py-16 sm:py-20 lg:py-24 border-y border-[rgba(17,17,17,0.06)]">
-    <div class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-        <div class="grid lg:grid-cols-12 gap-10 mb-12 items-end">
-            <div class="lg:col-span-7">
-                <div class="section-badge mb-6">
-                    <span class="section-badge__num">2</span>
-                    <span class="section-badge__label">Lo que construimos</span>
-                </div>
-                <h2 class="font-medium leading-[1.05] tracking-[-0.03em] text-balance"
-                    style="color: var(--ink); font-size: clamp(1.75rem, 4vw, 3rem);">
-                    Pensado para <em class="text-italic-serif" style="color: <?= $fg ?>;">consulta médica</em>, no para una tienda.
-                </h2>
-            </div>
-            <div class="lg:col-span-4 lg:col-start-9">
-                <p class="text-[15px] leading-relaxed" style="color: var(--ink-soft);">
-                    No adaptamos una plantilla genérica. Cada sección existe porque un paciente la busca antes de decidir.
-                </p>
-            </div>
-        </div>
-
-        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5" data-fluid-stagger>
-            <?php foreach ([
-                ['icon' => 'users',      'title' => 'Tu perfil profesional',   'desc' => 'Foto, biografía, especialidad y subespecialidad, exequátur, universidades y certificaciones. La confianza empieza aquí.'],
-                ['icon' => 'map-pin',    'title' => 'Consultorios y horarios', 'desc' => 'Todas tus sedes con dirección, número de consultorio, mapa y el horario real de cada día de la semana.'],
-                ['icon' => 'calendar',   'title' => 'Solicitud de citas',      'desc' => 'WhatsApp directo, formulario que te llega al correo o agenda en línea con confirmación automática. Tú eliges.'],
-                ['icon' => 'search',     'title' => 'SEO médico local',        'desc' => 'Optimizada para "tu especialidad + tu ciudad" y conectada a Google Business para salir en el mapa.'],
-                ['icon' => 'smartphone', 'title' => 'Impecable en celular',    'desc' => 'Ocho de cada diez pacientes te van a ver desde el teléfono. Ahí es donde más cuidamos el diseño.'],
-                ['icon' => 'shield',     'title' => 'Discreta y segura',       'desc' => 'Certificado SSL, formularios cifrados y aviso de privacidad. Ningún dato de paciente queda expuesto.'],
-            ] as $i => $f): ?>
-                <div class="svc-feature rounded-2xl p-6 bg-white border border-[rgba(17,17,17,0.06)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.06)] transition-all">
-                    <span class="w-10 h-10 rounded-xl flex items-center justify-center mb-5" style="background: <?= $bg ?>; color: <?= $fg ?>; border: 1px solid <?= $bd ?>;">
-                        <?= icon($f['icon'], 'w-5 h-5') ?>
+                <span class="tw-badge-dark">
+                    <?= icon('stethoscope', 'size-3.5 text-[#7fb0ff]') ?>
+                    <span>Consultorios Digitales · Sector Salud</span>
+                </span>
+                <h1 class="mt-4 text-balance text-white">
+                    <span class="block text-[clamp(32px,4.6vw,58px)] font-semibold leading-[1.08] tracking-[-0.03em]">
+                        Tus pacientes te buscan en Google.
                     </span>
-                    <span class="text-[11px] font-mono mb-2 block" style="color: var(--ink-muted);">0<?= $i + 1 ?></span>
-                    <h3 class="font-medium text-[17px] tracking-tight mb-2" style="color: var(--ink);"><?= e($f['title']) ?></h3>
-                    <p class="text-[13.5px] leading-relaxed" style="color: var(--ink-muted);"><?= e($f['desc']) ?></p>
+                    <span class="text-display-accent mt-1 block text-[clamp(38px,5.2vw,66px)] leading-[1.05] text-[#8cb8ff]">
+                        Haz que te encuentren primero.
+                    </span>
+                </h1>
+                <p class="mt-5 max-w-[620px] text-[16px] leading-[1.65] text-[#d3d5dd] sm:text-[17.5px]">
+                    Sitios web profesionales para médicos, especialistas, odontólogos y centros de salud. Tu trayectoria, tus consultorios, tus ARS y solicitud directa de citas con precio cerrado y entrega desde 7 días.
+                </p>
+
+                <div class="mt-8 flex flex-wrap items-center gap-3.5">
+                    <?= tw_btn('Solicitar Mi Página', $formUrl . '#form', 'blue', 'arrow') ?>
+                    <?= tw_btn('Ver Planes y Precios', '#planes', 'glass', 'arrow') ?>
                 </div>
+            </div>
+
+            <div class="lg:col-span-5">
+                <div class="instrument" aria-hidden="true">
+                    <span class="instrument-orbit"></span><span class="instrument-orbit"></span><span class="instrument-orbit"></span>
+                    <img src="<?= e(asset('plates/' . basename(current_path()) . '.webp')) ?>" alt="" width="512" height="512">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="service-metrics ky-wrap">
+        <?php foreach ([
+            ['77%',    'Busca online antes de pedir cita'],
+            ['1ro',    'Tu web propia supera directorios'],
+            ['7 días', 'Entrega rápida llave en mano'],
+            ['24/7',   'Consultorio digital siempre activo'],
+        ] as $m): ?>
+            <div>
+                <div class="text-[clamp(24px,2.5vw,32px)] leading-none tracking-[-0.03em]" style="font-variant-numeric: tabular-nums;"><?= e($m[0]) ?></div>
+                <div class="mt-2 leading-snug"><?= e($m[1]) ?></div>
+            </div>
+        <?php endforeach; ?>
+    </div>
+</section>
+
+<!-- BEFORE / AFTER CLINICAL COMPARISON -->
+<section data-nav-theme="light" class="ky-surface-light">
+    <div class="ky-wrap">
+        <div class="ky-section-split">
+            <h2 class="ky-title" data-reveal>
+                Qué ve un paciente cuando <em>busca tu nombre hoy.</em>
+            </h2>
+            <p class="ky-lead">
+                Lo que el paciente encuentra en esos primeros 30 segundos define si agenda en tu consulta o elige a otro especialista.
+            </p>
+        </div>
+
+        <div class="med-compare-grid">
+            <div data-reveal class="med-compare-col med-compare-col--before">
+                <h3 class="med-compare-head">Hoy, sin página médica propia</h3>
+                <ul class="mt-6 space-y-3.5 text-[15px] leading-[1.58] text-[#42556f]">
+                    <?php foreach ([
+                        'Perfiles de directorios antiguos con teléfonos que ya no utilizas',
+                        'Ninguna mención clara de tu subespecialidad, formación ni credenciales',
+                        'Horarios desactualizados que provocan llegadas fuera de turno',
+                        'Pacientes preguntando una y otra vez qué ARS o seguros aceptas',
+                        'Otros colegas aparecen primero en Google con foto y botón de cita',
+                    ] as $item): ?>
+                        <li class="flex items-start gap-3">
+                            <span class="mt-1 grid size-5 shrink-0 place-items-center rounded-full bg-[#dbe4f1] text-[#3d516c]" aria-hidden="true"><?= icon('x', 'size-3') ?></span>
+                            <span><?= e($item) ?></span>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            </div>
+
+            <div data-reveal class="med-compare-col med-compare-col--after">
+                <h3 class="med-compare-head">Con tu portal médico KYROS</h3>
+                <ul class="mt-6 space-y-3.5 text-[15px] font-medium leading-[1.58] text-[#010d23]">
+                    <?php foreach ([
+                        'Tu nombre, fotografía profesional y trayectoria clínica bajo tu control',
+                        'Todos tus consultorios con mapa GPS, piso/suite y horarios reales',
+                        'Botón directo a WhatsApp o solicitud de cita sin intermediarios',
+                        'Listado claro de ARS, seguros médicos y procedimientos que realizas',
+                        'Posicionamiento SEO local para tu especialidad en tu ciudad',
+                    ] as $item): ?>
+                        <li class="flex items-start gap-3">
+                            <span class="mt-1 grid size-5 shrink-0 place-items-center rounded-full bg-[#0056fb] text-white" aria-hidden="true"><?= icon('check', 'size-3') ?></span>
+                            <span><?= e($item) ?></span>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 6 MEDICAL CAPABILITIES -->
+<section id="incluye" data-nav-theme="light" class="ky-surface-tint">
+    <div class="ky-wrap">
+        <div class="ky-section-split">
+            <h2 class="ky-title" data-reveal>
+                Pensado para consulta médica, <em>no una plantilla genérica.</em>
+            </h2>
+            <p class="ky-lead">
+                Cada módulo responde a las preguntas reales que hacen tus pacientes antes de confirmar su cita.
+            </p>
+        </div>
+
+        <div class="svc-cap-grid">
+            <?php foreach ([
+                ['icon' => 'users',      'title' => 'Perfil Clínico Completo',   'desc' => 'Biografía, especialidad, subespecialidad, exequátur, sociedades médicas y formación académica.'],
+                ['icon' => 'map-pin',    'title' => 'Consultorios y Horarios',   'desc' => 'Múltiples sedes con dirección exacta, torre/suite, Google Maps y horarios por día.'],
+                ['icon' => 'calendar',   'title' => 'Solicitud de Citas',        'desc' => 'WhatsApp directo a tu asistente o formulario de citas que llega al instante a tu correo.'],
+                ['icon' => 'search',     'title' => 'SEO Médico en Google',      'desc' => 'Estructura optimizada para búsquedas de tu especialidad + ciudad y Google Business Profile.'],
+                ['icon' => 'smartphone', 'title' => 'Experiencia Móvil Rápida',  'desc' => 'Más del 80% de los pacientes agendan desde su celular: carga instantánea y lectura clara.'],
+                ['icon' => 'shield',     'title' => 'Privacidad & SSL',          'desc' => 'Certificado HTTPS, formularios protegidos contra spam y cumplimiento de privacidad.'],
+            ] as $f): ?>
+                <article data-reveal class="svc-cap-item">
+                    <span class="svc-cap-icon" aria-hidden="true">
+                        <?= icon($f['icon'], 'size-5') ?>
+                    </span>
+                    <h3 class="svc-cap-title"><?= e($f['title']) ?></h3>
+                    <p class="svc-cap-desc"><?= e($f['desc']) ?></p>
+                </article>
             <?php endforeach; ?>
         </div>
     </div>
 </section>
 
-<!-- ════════════════════════════════════════════════════════════
-     PLANES
-     ════════════════════════════════════════════════════════════ -->
-<section id="planes" class="bg-white py-16 sm:py-20 lg:py-24" data-med-pricing>
-    <div class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-
-        <div class="grid lg:grid-cols-12 gap-10 mb-12 items-end">
-            <div class="lg:col-span-7">
-                <div class="section-badge mb-6">
-                    <span class="section-badge__num">3</span>
-                    <span class="section-badge__label">Planes</span>
-                </div>
-                <h2 class="font-medium leading-[1.05] tracking-[-0.03em] text-balance"
-                    style="color: var(--ink); font-size: clamp(1.75rem, 4vw, 3rem);">
-                    Elige tu <em class="text-italic-serif" style="color: <?= $fg ?>;">tratamiento</em>.
+<!-- MIDNIGHT PRICING CARDS (Preserves DOP / USD Switcher & Plans) -->
+<section id="planes" data-nav-theme="dark" data-med-pricing class="ky-surface-dark">
+    <div class="ky-wrap">
+        <div class="mb-14 flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-end">
+            <div>
+                <h2 class="ky-title" style="font-size:clamp(32px,4.2vw,56px);">
+                    Elige el plan ideal para <em>tu práctica médica.</em>
                 </h2>
-                <p class="text-[15px] leading-relaxed mt-5 max-w-xl" style="color: var(--ink-soft);">
-                    Precio cerrado, sin sorpresas y sin mensualidades obligatorias. Lo que ves es lo que pagas.
+                <p class="mt-3 max-w-[54ch] text-[15.5px] text-[#bfd0ec]">
+                    Precios transparentes llave en mano con entrega desde 7 días hábiles.
                 </p>
             </div>
-            <div class="lg:col-span-4 lg:col-start-9 lg:text-right">
-                <div class="inline-flex flex-col items-start lg:items-end gap-2">
-                    <div class="brief-cur" role="group" aria-label="Moneda">
-                        <button type="button" class="brief-cur__btn is-active" data-cur-btn="DOP" aria-pressed="true">RD$</button>
-                        <button type="button" class="brief-cur__btn" data-cur-btn="USD" aria-pressed="false">US$</button>
-                    </div>
-                    <p class="text-[11.5px] leading-[1.5]" style="color: var(--ink-quiet, rgba(15,15,20,0.40));">
-                        <span data-cur="DOP">Referencia: US$1 = RD$<?= e(number_format((float) $fx['rate'], 2)) ?><?= $fx['stale'] ? ' (tasa de referencia)' : '' ?></span>
-                        <span data-cur="USD" hidden>Se factura en pesos dominicanos.</span>
-                    </p>
+
+            <div class="flex flex-col items-start gap-2 lg:items-end">
+                <div class="inline-flex rounded-full border border-white/15 bg-white/[0.06] p-1" role="group" aria-label="Moneda">
+                    <button type="button" class="rounded-full px-4 py-1.5 text-[13.5px] font-bold transition-colors bg-[#0056fb] text-white" data-cur-btn="DOP" aria-pressed="true">RD$ Pesos</button>
+                    <button type="button" class="rounded-full px-4 py-1.5 text-[13.5px] font-bold transition-colors text-[#c8daf8] hover:text-white" data-cur-btn="USD" aria-pressed="false">US$ Dólares</button>
                 </div>
+                <p class="text-[12.5px] text-[#a9c0e6]" style="font-variant-numeric: tabular-nums;">
+                    <span data-cur="DOP">Tasa ref.: US$1 = RD$<?= e(number_format((float) $fx['rate'], 2)) ?></span>
+                    <span data-cur="USD" hidden>Facturación disponible con comprobante fiscal en RD$.</span>
+                </p>
             </div>
         </div>
 
-        <!-- Build plans -->
-        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch" data-fluid-stagger>
+        <div class="grid items-stretch gap-7 md:grid-cols-2 lg:grid-cols-3">
             <?php foreach ($plans as $key => $p): ?>
-                <div class="med-plan <?= $p['popular'] ? 'med-plan--popular' : '' ?>">
+                <div class="relative flex flex-col justify-between overflow-hidden rounded-[24px] p-7 sm:p-8 <?= $p['popular'] ? 'pricing-card pricing-card--featured' : 'pricing-card border border-white/15' ?>">
                     <?php if ($p['popular']): ?>
-                        <span class="med-plan__flag">El más pedido</span>
+                        <span aria-hidden="true" class="pricing-neon pointer-events-none absolute inset-0 rounded-[24px]"></span>
                     <?php endif; ?>
+                    <span aria-hidden="true" class="pricing-card-glow pointer-events-none absolute inset-0 opacity-75"></span>
 
-                    <div class="med-plan__top">
-                        <h3 class="med-plan__name"><?= e($p['name']) ?></h3>
-                        <p class="med-plan__tagline"><?= e($p['tagline']) ?></p>
-
-                        <div class="med-plan__price">
-                            <span data-cur="DOP"><?= e(MedicalSiteController::formatDop($p['price'])) ?></span>
-                            <span data-cur="USD" hidden><?= e(MedicalSiteController::formatUsd($p['price'])) ?></span>
+                    <div class="relative z-10">
+                        <div class="flex items-center justify-between gap-3">
+                            <h3 class="text-[22px] font-bold tracking-[-0.02em] text-white"><?= e($p['name']) ?></h3>
+                            <?php if ($p['popular']): ?>
+                                <span class="rounded-full bg-[#0056fb] px-3 py-1 text-[11.5px] font-bold text-white">Más elegido</span>
+                            <?php endif; ?>
                         </div>
-                        <p class="med-plan__unit"><?= e($p['unit']) ?></p>
+                        <p class="mt-2 text-[14px] text-[#c2d4f2]"><?= e($p['tagline']) ?></p>
 
-                        <?php /* Always rendered — the "sin mensualidad" case keeps the three
-                                 cards aligned and is itself worth saying out loud. */ ?>
+                        <div class="mt-6 flex items-baseline gap-2">
+                            <span class="text-[clamp(34px,3.6vw,46px)] font-extrabold leading-none tracking-[-0.03em] text-white" style="font-variant-numeric: tabular-nums;">
+                                <span data-cur="DOP"><?= e(MedicalSiteController::formatDop($p['price'])) ?></span>
+                                <span data-cur="USD" hidden><?= e(MedicalSiteController::formatUsd($p['price'])) ?></span>
+                            </span>
+                        </div>
+                        <p class="mt-1 text-[13px] text-[#a8bfe4]"><?= e($p['unit']) ?></p>
+
                         <?php if (!empty($p['price_monthly'])): ?>
-                            <p class="med-plan__monthly">
-                                <span class="med-plan__monthly-plus">+</span>
+                            <p class="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[12.5px] text-[#e4eeff]" style="font-variant-numeric: tabular-nums;">
+                                <span>+</span>
                                 <strong>
                                     <span data-cur="DOP"><?= e(MedicalSiteController::formatDop($p['price_monthly'])) ?></span>
                                     <span data-cur="USD" hidden><?= e(MedicalSiteController::formatUsd($p['price_monthly'])) ?></span>
                                 </strong>
-                                al mes de mantenimiento
+                                <span>/ mes mantenimiento incluido</span>
                             </p>
                         <?php else: ?>
-                            <p class="med-plan__monthly med-plan__monthly--none">
-                                <?= icon('check', 'w-3 h-3') ?>
-                                Sin mensualidad obligatoria
+                            <p class="mt-3 inline-flex items-center gap-1.5 rounded-full bg-emerald-400/15 px-3 py-1 text-[12.5px] font-semibold text-emerald-300">
+                                <?= icon('check', 'size-3.5') ?> Sin mensualidad obligatoria
                             </p>
                         <?php endif; ?>
 
-                        <div class="med-plan__meta">
-                            <span><?= icon('file-text', 'w-3.5 h-3.5') ?> <?= e($p['pages']) ?></span>
-                            <span><?= icon('clock', 'w-3.5 h-3.5') ?> Entrega en <?= e($p['delivery']) ?></span>
+                        <div class="mt-5 flex flex-wrap gap-3 border-y border-white/10 py-3.5 text-[12.5px] text-[#c6d8f6]">
+                            <span class="inline-flex items-center gap-1.5"><?= icon('file-text', 'size-3.5 text-[#8cb8ff]') ?> <?= e($p['pages']) ?></span>
+                            <span class="inline-flex items-center gap-1.5"><?= icon('clock', 'size-3.5 text-[#8cb8ff]') ?> Entrega en <?= e($p['delivery']) ?></span>
                         </div>
 
-                        <a href="<?= e($formUrl . '?plan=' . $key) ?>" class="med-plan__cta">
-                            Elegir <?= e($p['name']) ?>
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5l5 5-5 5"/></svg>
-                        </a>
+                        <ul class="mt-6 space-y-2.5 text-[14px] text-[#dce8fc]">
+                            <?php foreach ($p['features'] as $f): ?>
+                                <li class="flex items-start gap-2.5">
+                                    <span class="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-[#0056fb]/35 text-[#8cb8ff]" aria-hidden="true"><?= icon('check', 'size-3') ?></span>
+                                    <span><?= e($f) ?></span>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
                     </div>
 
-                    <ul class="med-plan__list">
-                        <?php foreach ($p['features'] as $f): ?>
-                            <li>
-                                <span class="med-plan__tick"><?= icon('check', 'w-3 h-3') ?></span>
+                    <div class="relative z-10 mt-8">
+                        <?= tw_btn('Elegir ' . $p['name'], $formUrl . '?plan=' . $key . '#form', $p['popular'] ? 'blue' : 'white', 'arrow', 'w-full') ?>
+                    </div>
+                </div>
+            <?php endforeach; ?>
+        </div>
+
+        <!-- Addons -->
+        <div class="mt-8 grid gap-5 md:grid-cols-2">
+            <?php foreach ($addons as $a): ?>
+                <div class="glass-card p-6 sm:p-7">
+                    <div class="flex flex-wrap items-start justify-between gap-4">
+                        <div class="flex items-center gap-3.5">
+                            <span class="grid size-11 place-items-center rounded-2xl bg-[#0056fb]/25 text-[#8cb8ff]" aria-hidden="true"><?= icon($a['icon'], 'size-5') ?></span>
+                            <div>
+                                <h3 class="text-[19px] font-bold text-white"><?= e($a['name']) ?></h3>
+                                <p class="text-[13.5px] text-[#b9cde9]"><?= e($a['tagline']) ?></p>
+                            </div>
+                        </div>
+                        <div class="text-right" style="font-variant-numeric: tabular-nums;">
+                            <div class="text-[22px] font-bold text-white">
+                                <span data-cur="DOP"><?= e(MedicalSiteController::formatDop($a['price'])) ?></span>
+                                <span data-cur="USD" hidden><?= e(MedicalSiteController::formatUsd($a['price'])) ?></span>
+                            </div>
+                            <div class="text-[12px] text-[#a6bde3]"><?= e($a['unit']) ?></div>
+                        </div>
+                    </div>
+                    <ul class="mt-5 grid gap-2 sm:grid-cols-2 text-[13.5px] text-[#d5e3fa]">
+                        <?php foreach ($a['features'] as $f): ?>
+                            <li class="flex items-center gap-2">
+                                <span class="text-[#8cb8ff] shrink-0" aria-hidden="true"><?= icon('check', 'size-3.5') ?></span>
                                 <span><?= e($f) ?></span>
                             </li>
                         <?php endforeach; ?>
@@ -313,243 +269,34 @@ $formUrl = url('/mi-pagina-medica');
                 </div>
             <?php endforeach; ?>
         </div>
+    </div>
+</section>
 
-        <!-- Add-ons -->
-        <div class="mt-6 grid md:grid-cols-2 gap-5">
-            <?php foreach ($addons as $a): ?>
-                <div class="med-addon">
-                    <div class="med-addon__head">
-                        <span class="med-addon__icon"><?= icon($a['icon'], 'w-5 h-5') ?></span>
-                        <div class="flex-1 min-w-0">
-                            <h3 class="med-addon__name"><?= e($a['name']) ?></h3>
-                            <p class="med-addon__tagline"><?= e($a['tagline']) ?></p>
-                        </div>
-                        <div class="med-addon__price">
-                            <span data-cur="DOP"><?= e(MedicalSiteController::formatDop($a['price'])) ?></span>
-                            <span data-cur="USD" hidden><?= e(MedicalSiteController::formatUsd($a['price'])) ?></span>
-                            <em><?= e($a['unit']) ?></em>
-                        </div>
-                    </div>
-                    <ul class="med-addon__list">
-                        <?php foreach ($a['features'] as $f): ?>
-                            <li><span class="med-addon__tick"><?= icon('check', 'w-3 h-3') ?></span><?= e($f) ?></li>
-                        <?php endforeach; ?>
-                    </ul>
-                </div>
+<!-- SPECIALTIES & DIRECT BRIEF -->
+<section data-nav-theme="light" class="ky-surface-light">
+    <div class="ky-wrap ky-ledger-grid">
+        <div class="ky-ledger-intro">
+            <h2 class="ky-title" data-reveal>
+                Adaptado a cada rama <em>del sector salud.</em>
+            </h2>
+            <p>
+                Personalizamos estructura, vocabulario clínico y flujo de agendamiento según tu especialidad y tus centros de consulta.
+            </p>
+            <div class="mt-7">
+                <?= tw_btn('Iniciar Mi Solicitud', $formUrl . '#form', 'blue', 'arrow') ?>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2.5">
+            <?php foreach ($specs as $key => $label): if ($key === 'otra') continue; ?>
+                <span class="rounded-full border border-[#c7d6ec] bg-white px-4 py-2 text-[14px] font-semibold text-[#010d23]"><?= e($label) ?></span>
             <?php endforeach; ?>
-        </div>
-
-        <p class="mt-7 text-[13px] leading-relaxed max-w-3xl" style="color: var(--ink-muted);">
-            Todos los precios incluyen diseño, desarrollo, contenido maquetado y publicación. El mantenimiento cuesta lo mismo en todos los casos:
-            <strong style="color: var(--ink);">RD$3,200 al mes</strong>, el plan <strong style="color: var(--ink);">Signos Vitales</strong>.
-            <strong style="color: var(--ink);">Consulta Express</strong> lo lleva incluido desde el primer día — así baja la entrada a RD$12,900.
-            En <strong style="color: var(--ink);">Chequeo Completo</strong> y <strong style="color: var(--ink);">Cirugía Mayor</strong> el primer año de dominio y hosting ya va incluido y no hay mensualidad obligatoria:
-            a partir del segundo año los renuevas por tu cuenta o los dejas en nuestras manos.
-            ¿Tu caso no encaja en ningún plan? <a href="<?= url('/contact') ?>" class="underline underline-offset-2" style="color: var(--ink);">Escríbenos</a> y lo cotizamos aparte.
-        </p>
-    </div>
-</section>
-
-<!-- ════════════════════════════════════════════════════════════
-     ESPECIALIDADES
-     ════════════════════════════════════════════════════════════ -->
-<section class="bg-[#F5F5F5] py-16 sm:py-20 border-y border-[rgba(17,17,17,0.06)]">
-    <div class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-        <div class="grid lg:grid-cols-12 gap-10">
-            <div class="lg:col-span-5">
-                <div class="section-badge mb-6">
-                    <span class="section-badge__num">4</span>
-                    <span class="section-badge__label">Especialidades</span>
-                </div>
-                <h2 class="font-medium leading-[1.05] tracking-[-0.03em] text-balance mb-5"
-                    style="color: var(--ink); font-size: clamp(1.5rem, 3vw, 2.5rem);">
-                    Trabajamos con <em class="text-italic-serif" style="color: <?= $fg ?>;">todo el sector salud</em>.
-                </h2>
-                <p class="text-[14.5px] leading-relaxed mb-6" style="color: var(--ink-soft);">
-                    Cada especialidad tiene su propia manera de explicarse a un paciente. Un cardiólogo no comunica igual que un cirujano plástico,
-                    y una clínica dental no se presenta como un psicólogo. Adaptamos el lenguaje, las secciones y las fotos a lo tuyo.
-                </p>
-                <a href="<?= e($formUrl) ?>" class="btn-med group inline-flex">
-                    <span class="text-roll">
-                        <span class="text-roll__inner">
-                            <span>Empezar mi solicitud</span>
-                            <span>Empezar mi solicitud</span>
-                        </span>
-                    </span>
-                    <span class="arrow-circle arrow-circle__med">
-                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5l5 5-5 5"/></svg>
-                    </span>
-                </a>
-            </div>
-            <div class="lg:col-span-7">
-                <div class="med-specs">
-                    <?php foreach ($specs as $key => $label):
-                        if ($key === 'otra') continue; ?>
-                        <span class="med-spec"><?= e($label) ?></span>
-                    <?php endforeach; ?>
-                    <span class="med-spec med-spec--more">y tu especialidad también</span>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- ════════════════════════════════════════════════════════════
-     PROCESO
-     ════════════════════════════════════════════════════════════ -->
-<section class="bg-white py-16 sm:py-20 lg:py-24">
-    <div class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-        <div class="grid lg:grid-cols-12 gap-10 mb-12 items-end">
-            <div class="lg:col-span-7">
-                <div class="section-badge mb-6">
-                    <span class="section-badge__num">5</span>
-                    <span class="section-badge__label">Cómo trabajamos</span>
-                </div>
-                <h2 class="font-medium leading-[1.05] tracking-[-0.03em] text-balance"
-                    style="color: var(--ink); font-size: clamp(1.75rem, 4vw, 3rem);">
-                    De la solicitud <em class="text-italic-serif" style="color: <?= $fg ?>;">al alta</em>.
-                </h2>
-            </div>
-            <div class="lg:col-span-4 lg:col-start-9">
-                <p class="text-[15px] leading-relaxed" style="color: var(--ink-soft);">
-                    Tu única tarea real es el primer paso. El resto lo llevamos nosotros y solo te pedimos que apruebes.
-                </p>
-            </div>
-        </div>
-
-        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5" data-fluid-stagger>
-            <?php foreach ([
-                ['num' => '01', 'title' => 'Historia clínica',  'desc' => 'Llenas el formulario con tus datos, tu trayectoria, tus consultorios y tu logo. Toma unos 10 minutos.'],
-                ['num' => '02', 'title' => 'Diagnóstico',       'desc' => 'Te llamamos, afinamos detalles y te enviamos la propuesta con el diseño y el calendario.'],
-                ['num' => '03', 'title' => 'Tratamiento',       'desc' => 'Construimos el sitio, redactamos los textos y preparamos las fotos. Te mostramos un avance antes de publicar.'],
-                ['num' => '04', 'title' => 'Alta médica',       'desc' => 'Publicamos, conectamos Google, te entregamos los accesos y te capacitamos para moverte solo.'],
-            ] as $p): ?>
-                <div class="svc-process rounded-2xl p-6 bg-white border border-[rgba(17,17,17,0.06)] relative overflow-hidden">
-                    <span class="absolute top-4 right-5 text-[60px] font-medium tracking-[-0.04em] leading-none" style="color: <?= $bg ?>;"><?= e($p['num']) ?></span>
-                    <div class="relative">
-                        <span class="text-[10px] font-mono tracking-[0.22em] mb-2 block" style="color: <?= $fg ?>;">FASE <?= e($p['num']) ?></span>
-                        <h3 class="font-medium text-[17px] tracking-tight mb-3" style="color: var(--ink);"><?= e($p['title']) ?></h3>
-                        <p class="text-[13.5px] leading-relaxed" style="color: var(--ink-muted);"><?= e($p['desc']) ?></p>
-                    </div>
-                </div>
-            <?php endforeach; ?>
-        </div>
-    </div>
-</section>
-
-<!-- ════════════════════════════════════════════════════════════
-     FAQ
-     ════════════════════════════════════════════════════════════ -->
-<section class="bg-[#F5F5F5] py-16 sm:py-20 border-y border-[rgba(17,17,17,0.06)]">
-    <div class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-        <div class="grid lg:grid-cols-12 gap-12">
-            <div class="lg:col-span-4">
-                <div class="lg:sticky lg:top-28">
-                    <div class="section-badge mb-6">
-                        <span class="section-badge__num">6</span>
-                        <span class="section-badge__label">FAQ</span>
-                    </div>
-                    <h2 class="font-medium leading-[1.05] tracking-tight text-balance mb-5"
-                        style="color: var(--ink); font-size: clamp(1.5rem, 3vw, 2.2rem);">
-                        Resolvamos tus <em class="text-italic-serif" style="color: <?= $fg ?>;">dudas</em>.
-                    </h2>
-                    <p class="text-[14.5px] leading-relaxed" style="color: var(--ink-soft);">
-                        ¿No encuentras tu pregunta? Escríbenos por WhatsApp y te respondemos el mismo día.
-                    </p>
-                </div>
-            </div>
-            <div class="lg:col-span-8 space-y-3" data-fluid-stagger>
-                <?php foreach ([
-                    ['¿Necesito saber de tecnología para tener mi página?', 'Para nada. Llenas un formulario contándonos de ti, tu consulta y tus horarios, y nosotros nos encargamos del resto: diseño, textos, dominio, hosting, correo y publicación. Al final te damos una capacitación de 30 minutos para que sepas dónde está todo.'],
-                    ['¿Qué pasa si no tengo logo ni fotos profesionales?', 'No es un problema. Si no tienes logo, lo diseñamos contigo dentro del proyecto. Y si no tienes fotos, te damos una guía de cómo tomarlas con el celular para que se vean bien, o coordinamos una sesión con un fotógrafo si lo prefieres.'],
-                    ['¿Puedo actualizar mis horarios o textos después?', 'Sí. En el plan Cirugía Mayor tienes un panel propio para editar todo tú mismo. En los otros planes, el plan de mantenimiento Signos Vitales incluye hasta dos cambios de contenido al mes; y si prefieres no contratarlo, cualquier cambio puntual se cotiza aparte sin compromiso.'],
-                    ['¿Los datos de mis pacientes están seguros?', 'Sí. Los formularios van cifrados por SSL y llegan directo a tu correo: no almacenamos información clínica en el sitio. Incluimos el aviso de privacidad correspondiente y, si manejas datos sensibles, adaptamos el flujo para que ninguno quede guardado en la web.'],
-                    ['Ya tengo una página, pero es vieja. ¿La rehacen?', 'Sí, y es de los trabajos más comunes que hacemos. Migramos tu contenido, conservamos tu dominio y tu posicionamiento en Google, y te entregamos un sitio nuevo. Si tu web está caída, hackeada o perdiste los accesos, el plan Código Azul es exactamente para eso.'],
-                    ['¿Cuánto tiempo toma realmente?', 'Depende del plan: 7 días para Consulta Express, 15 para Chequeo Completo y 30 para Cirugía Mayor. El reloj empieza cuando recibimos tu contenido aprobado. La demora más común no es técnica: es esperar las fotos y los textos, así que mientras antes los tengas, antes sales.'],
-                    ['¿Tengo que pagar todo por adelantado?', 'No. Se trabaja con 50% para arrancar y 50% contra entrega, antes de publicar. Aceptamos transferencia bancaria y tarjeta. Si necesitas factura con comprobante fiscal, la emitimos sin problema.'],
-                    ['Somos varios médicos en un mismo centro. ¿Cómo funciona?', 'El plan Cirugía Mayor está hecho para eso: un sitio del centro con un perfil individual para cada especialista, sus horarios y su propio botón de contacto. Cada médico se puede compartir su perfil como si fuera su página personal.'],
-                ] as [$q, $a]): ?>
-                    <div data-faq class="faq-item">
-                        <button data-faq-btn class="w-full flex items-center justify-between gap-4 p-5 text-left">
-                            <span class="font-medium text-[16px] pr-4" style="color: var(--ink);"><?= e($q) ?></span>
-                            <span data-faq-icon class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 transition-transform bg-[#FAFAFA]" style="color: var(--ink-soft);">
-                                <?= icon('chevron-down', 'w-4 h-4') ?>
-                            </span>
-                        </button>
-                        <div data-faq-body class="overflow-hidden transition-[max-height] duration-300" style="max-height:0">
-                            <p class="px-5 pb-5 text-[14px] leading-relaxed" style="color: var(--ink-soft);"><?= e($a) ?></p>
-                        </div>
-                    </div>
-                <?php endforeach; ?>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- ════════════════════════════════════════════════════════════
-     CTA + RELATED
-     ════════════════════════════════════════════════════════════ -->
-<section class="bg-white py-16 sm:py-20 lg:py-24">
-    <div class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-        <div class="grid lg:grid-cols-3 gap-5">
-            <div class="lg:col-span-2 relative rounded-3xl overflow-hidden p-10 sm:p-12 bg-[#EFEFEF]">
-                <div class="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
-                    <div class="hero-canvas__chroma"></div>
-                    <div class="hero-canvas__grain"></div>
-                </div>
-                <div class="relative z-10 max-w-xl">
-                    <div class="section-badge mb-6">
-                        <span class="section-badge__num">!</span>
-                        <span class="section-badge__label">Empezar</span>
-                    </div>
-                    <h2 class="font-medium leading-[1.05] tracking-[-0.03em] text-balance mb-5"
-                        style="color: var(--ink); font-size: clamp(1.5rem, 3.4vw, 2.5rem);">
-                        Diez minutos hoy. Tu página <em class="text-italic-serif" style="color: <?= $fg ?>;">esta semana</em>.
-                    </h2>
-                    <p class="text-[15px] leading-[1.6] max-w-lg mb-7" style="color: var(--ink-soft);">
-                        Llena el formulario con tu información profesional y tus consultorios. Te respondemos en menos de 24 horas hábiles con la propuesta lista.
-                    </p>
-                    <a href="<?= e($formUrl) ?>" class="btn-med group inline-flex">
-                        <span class="text-roll">
-                            <span class="text-roll__inner">
-                                <span>Solicitar mi página web</span>
-                                <span>Solicitar mi página web</span>
-                            </span>
-                        </span>
-                        <span class="arrow-circle arrow-circle--lg arrow-circle__med">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5l5 5-5 5"/></svg>
-                        </span>
-                    </a>
-                </div>
-            </div>
-
-            <div class="rounded-2xl p-6 bg-white border border-[rgba(17,17,17,0.08)]">
-                <p class="text-[11px] font-mono uppercase tracking-[0.22em] mb-5" style="color: var(--ink-muted);">Otros servicios</p>
-                <div class="space-y-2">
-                    <?php foreach ([
-                        ['slug' => 'social-media',        'icon' => 'share',   'title' => 'Redes Sociales'],
-                        ['slug' => 'software-development','icon' => 'code',    'title' => 'Desarrollo de Software'],
-                        ['slug' => 'technical-support',   'icon' => 'headset', 'title' => 'Soporte & Helpdesk'],
-                    ] as $r): ?>
-                        <a href="<?= url('/services/' . $r['slug']) ?>" class="flex items-center gap-3 p-3 rounded-xl bg-[#FAFAFA] hover:bg-[#F0FDFA] transition-colors group">
-                            <span class="w-9 h-9 rounded-lg flex items-center justify-center" style="background: #fff; color: <?= $fg ?>; border: 1px solid <?= $bd ?>;">
-                                <?= icon($r['icon'], 'w-4 h-4') ?>
-                            </span>
-                            <span class="font-medium text-[13.5px] flex-grow tracking-tight" style="color: var(--ink);"><?= e($r['title']) ?></span>
-                            <span class="text-[var(--ink-quiet)] group-hover:text-[#0D9488] group-hover:translate-x-1 transition-all">
-                                <?= icon('arrow-right', 'w-4 h-4') ?>
-                            </span>
-                        </a>
-                    <?php endforeach; ?>
-                </div>
-            </div>
+            <a href="<?= $formUrl ?>#form" class="rounded-full bg-[#e3eeff] px-4 py-2 text-[14px] font-bold text-[#0049d6] transition-colors hover:bg-[#0056fb] hover:text-white">+ Tu especialidad médica</a>
         </div>
     </div>
 </section>
 
 <script>
-/* Currency toggle for the price table. Both label sets are already in the DOM,
-   so switching costs no request and cannot lose scroll position. */
 (() => {
   const root = document.querySelector('[data-med-pricing]');
   if (!root) return;
@@ -558,7 +305,9 @@ $formUrl = url('/mi-pagina-medica');
     document.querySelectorAll('[data-cur]').forEach(el => { el.hidden = el.dataset.cur !== cur; });
     btns.forEach(b => {
       const on = b.dataset.curBtn === cur;
-      b.classList.toggle('is-active', on);
+      b.classList.toggle('bg-[#0056fb]', on);
+      b.classList.toggle('text-white', on);
+      b.classList.toggle('text-[#c8daf8]', !on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
   };

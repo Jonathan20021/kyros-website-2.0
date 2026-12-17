@@ -20,7 +20,7 @@
   const steps = [...form.querySelectorAll('.brief-step')];
   if (steps.length < 2) return;
 
-  const STEP_LABELS = ['Identidad', 'Contacto', 'Trayectoria', 'Consultorios', 'Plan'];
+  const STEP_LABELS = ['Perfil', 'Contacto', 'Trayectoria', 'Consultorios', 'Plan'];
   const CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
   const STORE_KEY = 'kyros_med_form_v1';
   const MAX_CLINICS = 6;
@@ -28,7 +28,6 @@
 
   const progress  = form.querySelector('[data-med-progress]');
   const fill      = form.querySelector('[data-med-fill]');
-  const dots      = form.querySelector('[data-med-dots]');
   const counter   = form.querySelector('[data-med-count]');
   const pctOut    = form.querySelector('[data-med-pct]');
   const btnPrev   = form.querySelector('[data-med-prev]');
@@ -39,6 +38,14 @@
   const savedFlag = document.querySelector('[data-med-saved]');
 
   let current = 0;
+  const scrollBehavior = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+  const shortcut = document.querySelector('[data-bubble]');
+  if (shortcut && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      shortcut.classList.toggle('over-brief', entry.isIntersecting);
+    });
+    observer.observe(form);
+  }
 
   /* ── Conditional fields ─────────────────────────────────── */
   const specialty      = form.querySelector('[data-med-specialty]');
@@ -65,18 +72,28 @@
     const field = el.closest('.brief-field') || el.closest('.med-clinic') || el.closest('.brief-step');
     if (!field) return;
     el.classList.add('is-invalid');
+    el.setAttribute('aria-invalid', 'true');
     const p = document.createElement('p');
     p.className = 'brief-err';
+    p.setAttribute('role', 'alert');
     p.dataset.medJsErr = '1';
     p.textContent = msg;
-    (field.querySelector('.brief-meta') || field).appendChild(p);
+    const plans = field.querySelector('.med-plan-pick');
+    if (plans) plans.before(p);
+    else field.appendChild(p);
   };
 
   const clearError = (el) => {
     el.classList.remove('is-invalid');
+    el.removeAttribute('aria-invalid');
     const field = el.closest('.brief-field') || el.closest('.med-clinic') || el.closest('.brief-step');
     field?.querySelectorAll('[data-med-js-err]').forEach(n => n.remove());
   };
+
+  form.addEventListener('input', ({target}) => {
+    if (target.classList.contains('is-invalid')) clearError(target);
+    if (target.name === 'plan') clearError(form.querySelector('[name="plan"]'));
+  });
 
   /* ── Validation — mirrors MedicalSiteController::validate ── */
   const validateStep = (index) => {
@@ -149,10 +166,8 @@
     if (!ok && firstBad) {
       const target = (firstBad.type === 'checkbox' || firstBad.type === 'radio')
         ? firstBad.closest('label') : firstBad;
-      (target || firstBad).scrollIntoView({ behavior: 'smooth', block: 'center' });
-      if (firstBad.focus && firstBad.type !== 'radio' && firstBad.type !== 'checkbox') {
-        setTimeout(() => firstBad.focus({ preventScroll: true }), 320);
-      }
+      (target || firstBad).scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
+      firstBad.focus({ preventScroll: true });
     }
     return ok;
   };
@@ -174,16 +189,15 @@
     if (counter) counter.textContent = `Paso ${current + 1} de ${steps.length}`;
     if (pctOut)  pctOut.textContent = Math.round(pct) + '%';
 
-    dots?.querySelectorAll('.brief-progress__step').forEach((d, i) => {
-      d.classList.toggle('is-active', i === current);
-      d.classList.toggle('is-done', i < current);
-    });
-
     rail?.querySelectorAll('.brief-rail__item').forEach((li, i) => {
       li.classList.toggle('is-active', i === current);
       li.classList.toggle('is-done', i < current);
       const bullet = li.querySelector('.brief-rail__bullet');
       if (bullet) bullet.innerHTML = i < current ? CHECK_SVG : String(i + 1);
+      const button = li.querySelector('button');
+      button.disabled = i >= current;
+      if (i === current) button.setAttribute('aria-current','step');
+      else button.removeAttribute('aria-current');
     });
 
     const last = current === steps.length - 1;
@@ -195,34 +209,28 @@
   const goTo = (index, animate = true) => {
     current = Math.max(0, Math.min(steps.length - 1, index));
     render(animate);
-    const shell = document.getElementById('form');
-    if (shell && animate) {
-      const top = shell.getBoundingClientRect().top + window.scrollY - 90;
-      window.scrollTo({ top, behavior: 'smooth' });
+    if (animate) {
+      const title = steps[current].querySelector('.brief-step__title');
+      title.tabIndex = -1;
+      title.focus({ preventScroll: true });
+      form.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
     }
   };
 
-  /* ── Chrome (dots + rail) ───────────────────────────────── */
   if (progress) progress.hidden = false;
-
-  steps.forEach((_, i) => {
-    if (dots) {
-      const d = document.createElement('span');
-      d.className = 'brief-progress__step';
-      d.textContent = STEP_LABELS[i] || `Paso ${i + 1}`;
-      dots.appendChild(d);
-    }
-    if (rail) {
+  if (rail) {
+    rail.closest('.brief-rail')?.removeAttribute('aria-hidden');
+    steps.forEach((_, i) => {
       const li = document.createElement('li');
       li.className = 'brief-rail__item';
-      li.innerHTML = `<span class="brief-rail__bullet">${i + 1}</span><span>${STEP_LABELS[i] || `Paso ${i + 1}`}</span>`;
-      // Jumping back to a finished step is safe; forward would skip validation.
-      li.addEventListener('click', () => { if (i < current) goTo(i); });
-      li.style.cursor = 'pointer';
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.innerHTML = `<span class="brief-rail__bullet" aria-hidden="true"></span>${STEP_LABELS[i]}`;
+      button.addEventListener('click', () => { if (i < current) goTo(i); });
+      li.appendChild(button);
       rail.appendChild(li);
-    }
-  });
-  rail?.parentElement?.removeAttribute('aria-hidden');
+    });
+  }
 
   btnNext?.addEventListener('click', () => { if (validateStep(current)) goTo(current + 1); });
   btnPrev?.addEventListener('click', () => goTo(current - 1));
@@ -231,7 +239,7 @@
   form.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter') return;
     const t = e.target;
-    if (t.tagName === 'TEXTAREA' || t.type === 'submit') return;
+    if (t.matches('textarea, select, button, a, input[type=file], input[type=time]')) return;
     if (current < steps.length - 1) {
       e.preventDefault();
       if (validateStep(current)) goTo(current + 1);
@@ -352,6 +360,10 @@
       card.querySelectorAll('[name]').forEach(el => {
         el.name = el.name.replace(/^clinics\[[^\]]*\]/, `clinics[${i}]`);
       });
+      card.querySelectorAll('.brief-field input[id]').forEach(el => {
+        el.id = el.id.replace(/^clinic-\d+-/, `clinic-${i}-`);
+        el.closest('.brief-field').querySelector('label').htmlFor = el.id;
+      });
       const num = card.querySelector('[data-clinic-num]');
       if (num) num.textContent = String(i + 1);
       const rm = card.querySelector('[data-clinic-remove]');
@@ -370,7 +382,7 @@
     wireSchedule(card);
   };
 
-  clinicAdd?.addEventListener('click', () => {
+  const appendClinic = () => {
     if (!clinicList || !clinicTpl) return;
     if (clinicList.querySelectorAll('[data-clinic]').length >= MAX_CLINICS) return;
 
@@ -384,23 +396,33 @@
     clinicList.appendChild(card);
     wireClinic(card);
     reindexClinics();
-    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return card;
+  };
+  clinicAdd?.addEventListener('click', () => {
+    const card = appendClinic();
+    if (!card) return;
+    card.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
     card.querySelector('input[name$="[name]"]')?.focus({ preventScroll: true });
+    saveSoon();
   });
 
-  /* ── Weekly schedule rows ───────────────────────────────── */
+  const syncDay = row => {
+    const active = row.querySelector('[data-sched-on]').checked;
+    row.classList.toggle('is-on', active);
+    row.querySelectorAll('input[type=time]').forEach(input => { input.disabled = !active; });
+  };
+
   function wireSchedule(scope) {
     scope.querySelectorAll('[data-sched-row]').forEach(row => {
       const on = row.querySelector('[data-sched-on]');
       if (!on) return;
-      const sync = () => row.classList.toggle('is-on', on.checked);
-      on.addEventListener('change', () => { sync(); saveSoon(); });
-      sync();
+      on.addEventListener('change', () => syncDay(row));
+      syncDay(row);
     });
 
     scope.querySelector('[data-sched-copy]')?.addEventListener('click', () => {
       const rows = [...scope.querySelectorAll('[data-sched-row]')];
-      const source = rows.find(r => r.querySelector('[data-sched-on]')?.checked) || rows[0];
+      const source = rows.find(r => r.querySelector('[data-sched-on]')?.checked);
       if (!source) return;
       const from = source.querySelector('input[type="time"][name$="[from]"]')?.value || '';
       const to   = source.querySelector('input[type="time"][name$="[to]"]')?.value || '';
@@ -424,9 +446,15 @@
      back button. Files are never stored (they can't be) and neither
      is anything the browser would have to re-upload. */
   let saveTimer = null;
-  const saveSoon = () => { clearTimeout(saveTimer); saveTimer = setTimeout(save, 600); };
+  const saveSoon = () => {
+    if (savedFlag) savedFlag.hidden = true;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(save, 600);
+  };
+  window.addEventListener('pagehide', () => { if (saveTimer) save(); });
 
   function save() {
+    saveTimer = null;
     try {
       const data = { clinics: form.querySelectorAll('[data-clinic]').length, fields: {}, checks: [] };
       form.querySelectorAll('input, select, textarea').forEach(el => {
@@ -447,51 +475,41 @@
   }
 
   function clearStore() {
+    clearTimeout(saveTimer);
+    saveTimer = null;
     try { localStorage.removeItem(STORE_KEY); } catch (_) {}
   }
 
   function restore() {
     let data;
     try { data = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (_) { return; }
-    if (!data || !data.fields) return;
-
-    // Add the consultorio cards the snapshot needs before filling anything.
-    const want = Math.min(MAX_CLINICS, parseInt(data.clinics || 1, 10) || 1);
+    if (!data?.fields || !Array.isArray(data.checks)) return;
+    const want = Math.min(MAX_CLINICS, parseInt(data.clinics, 10) || 1);
     while (clinicList && clinicList.querySelectorAll('[data-clinic]').length < want) {
-      clinicAdd?.click();
+      if (!appendClinic()) break;
     }
-
-    // Server-rendered values always win: only ever fill an empty field, so a
-    // validation bounce (which repopulates from old()) is never overwritten.
-    Object.entries(data.fields).forEach(([name, value]) => {
-      const el = form.querySelector(`[name="${CSS.escape(name)}"]`);
-      if (!el || el.type === 'file' || el.value !== '') return;
-      el.value = value;
-    });
-
-    (data.checks || []).forEach(entry => {
-      const i = entry.indexOf('=');
-      const name = entry.slice(0, i), value = entry.slice(i + 1);
-      const group = [...form.querySelectorAll(`[name="${CSS.escape(name)}"]`)];
-      if (!group.length) return;
-      if (group.some(g => g.checked)) return;    // already answered
-      const match = group.find(g => g.value === value);
-      if (match) match.checked = true;
-    });
-
-    // Conditional fields and schedule dimming must catch up to restored values.
+    // Only restore named visible controls. Keep server fields and explicit plan links intact.
+    const fixedPlan = form.querySelector('[name=plan]:checked');
+    const checked = new Set(data.checks);
+    for (const el of form.querySelectorAll('input, select, textarea')) {
+      if (!el.name || el.type === 'file' || el.type === 'hidden' || el.name === 'fax') continue;
+      if (el.name === 'plan' && fixedPlan) continue;
+      if (el.type === 'checkbox' || el.type === 'radio') {
+        el.checked = checked.has(el.name + '=' + el.value);
+      } else if (typeof data.fields[el.name] === 'string') {
+        el.value = data.fields[el.name];
+      }
+    }
     specialty?.dispatchEvent(new Event('change'));
-    form.querySelectorAll('[data-med-domain]:checked').forEach(r => r.dispatchEvent(new Event('change')));
-    form.querySelectorAll('[data-clinic]').forEach(c => {
-      c.querySelectorAll('[data-sched-row]').forEach(row => {
-        row.classList.toggle('is-on', !!row.querySelector('[data-sched-on]')?.checked);
-      });
-    });
+    form.querySelector('[data-med-domain]:checked')?.dispatchEvent(new Event('change'));
+    form.querySelectorAll('[data-sched-row]').forEach(syncDay);
+    form.querySelectorAll('[data-med-counter]').forEach(el => el.dispatchEvent(new Event('input')));
+    if (savedFlag) savedFlag.hidden = false;
   }
-
-  restore();
+  if (!form.hasAttribute('data-returned')) restore();
   form.addEventListener('input', saveSoon);
   form.addEventListener('change', saveSoon);
 
-  goTo(0, false);
+  const firstError = form.querySelector('.is-invalid, .brief-err')?.closest('.brief-step');
+  goTo(firstError ? steps.indexOf(firstError) : 0, false);
 })();
