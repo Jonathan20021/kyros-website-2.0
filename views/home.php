@@ -306,6 +306,8 @@ $homeFaqsList = [
 
 <?php if ($projects) partial('case-gallery', ['items' => $projects]); ?>
 
+<?php partial('products-showcase'); ?>
+
 <section class="craft" data-nav-theme="light">
     <div class="ky-wrap">
         <div class="craft-intro">

@@ -331,6 +331,7 @@ $bodyClass     = trim(($meta['body_class'] ?? '') . ($pageKey === 'home' ? ' pag
     <script src="<?= asset('js/kyros-ultra.js') ?>" defer></script>
     <?php if (current_path() === '/'): ?>
         <script src="<?= asset('js/kyros-orbit.js') ?>" defer></script>
+        <script src="<?= asset('js/kyros-products.js') ?>" defer></script>
     <?php endif; ?>
     <?php if (current_path() === '/hablemos'): ?>
         <script src="<?= asset('js/kyros-brief.js') ?>" defer></script>
